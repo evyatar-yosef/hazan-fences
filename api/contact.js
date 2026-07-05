@@ -7,27 +7,62 @@ const TO_EMAIL = process.env.NOTIFY_EMAIL || 'info@hazan-fences.co.il';
 // כתובת השליחה של Resend — עובדת בלי אימות דומיין
 const FROM_EMAIL = 'onboarding@resend.dev';
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const ALLOWED_ORIGINS = [
+  'https://hazan-fences.co.il',
+  'https://www.hazan-fences.co.il',
+  'http://localhost:5173',
+  'http://localhost:3000'
+];
+
 export default async function handler(req, res) {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // CORS Protection
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', 'https://hazan-fences.co.il');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { name, phone, email, interest, urgency, notes } = req.body;
+  const { name, phone, email, interest, urgency, notes, fax } = req.body;
+
+  // Honeypot spam check
+  if (fax) {
+    console.log('Spam detected via honeypot field');
+    return res.status(200).json({ success: true, spam: true });
+  }
 
   if (!name || !phone) {
     return res.status(400).json({ error: 'שם וטלפון הם שדות חובה' });
   }
 
+  // Sanitize user input to prevent XSS
+  const safeName = escapeHtml(name);
+  const safePhone = escapeHtml(phone);
+  const safeEmail = escapeHtml(email);
+  const safeInterest = escapeHtml(interest);
+  const safeUrgency = escapeHtml(urgency);
+  const safeNotes = escapeHtml(notes);
+
   try {
     await resend.emails.send({
       from: `חזן גדרות <${FROM_EMAIL}>`,
       to: [TO_EMAIL],
-      replyTo: email || undefined,
-      subject: `📩 פנייה חדשה מהאתר — ${name}`,
+      replyTo: safeEmail || undefined,
+      subject: `📩 פנייה חדשה מהאתר — ${safeName}`,
       html: `
         <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 8px;">
           <h2 style="color: #0b0d10; border-bottom: 3px solid #f39c12; padding-bottom: 12px;">📩 פנייה חדשה מאתר חזן גדרות</h2>
@@ -35,31 +70,31 @@ export default async function handler(req, res) {
           <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
             <tr style="background: #f9f9f9;">
               <td style="padding: 10px 14px; font-weight: bold; width: 35%;">שם מלא</td>
-              <td style="padding: 10px 14px;">${name}</td>
+              <td style="padding: 10px 14px;">${safeName}</td>
             </tr>
             <tr>
               <td style="padding: 10px 14px; font-weight: bold;">טלפון</td>
-              <td style="padding: 10px 14px;"><a href="tel:${phone}" style="color: #1f4e79;">${phone}</a></td>
+              <td style="padding: 10px 14px;"><a href="tel:${safePhone}" style="color: #1f4e79;">${safePhone}</a></td>
             </tr>
-            ${email ? `
+            ${safeEmail ? `
             <tr style="background: #f9f9f9;">
               <td style="padding: 10px 14px; font-weight: bold;">דוא"ל</td>
-              <td style="padding: 10px 14px;"><a href="mailto:${email}" style="color: #1f4e79;">${email}</a></td>
+              <td style="padding: 10px 14px;"><a href="mailto:${safeEmail}" style="color: #1f4e79;">${safeEmail}</a></td>
             </tr>` : ''}
-            ${interest ? `
+            ${safeInterest ? `
             <tr>
               <td style="padding: 10px 14px; font-weight: bold;">תחום עניין</td>
-              <td style="padding: 10px 14px;">${interest}</td>
+              <td style="padding: 10px 14px;">${safeInterest}</td>
             </tr>` : ''}
-            ${urgency ? `
+            ${safeUrgency ? `
             <tr style="background: #f9f9f9;">
               <td style="padding: 10px 14px; font-weight: bold;">דחיפות</td>
-              <td style="padding: 10px 14px;">${urgency}</td>
+              <td style="padding: 10px 14px;">${safeUrgency}</td>
             </tr>` : ''}
-            ${notes ? `
+            ${safeNotes ? `
             <tr>
               <td style="padding: 10px 14px; font-weight: bold;">הערות</td>
-              <td style="padding: 10px 14px;">${notes}</td>
+              <td style="padding: 10px 14px;">${safeNotes}</td>
             </tr>` : ''}
           </table>
 

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import ScrollReveal from '../components/ScrollReveal';
@@ -59,9 +58,25 @@ export default function Contact() {
                 <div className="eyebrow mono">HQ · מודיעין</div>
                 <div className="contact-hq-address">{CONTACT_INFO.address}</div>
                 <div className="contact-hq-detail">{CONTACT_INFO.addressDetail}</div>
-                <div className="contact-hq-buttons">
-                  <button className="btn btn-secondary" style={{ padding: '8px 14px', fontSize: 12 }}>Waze</button>
-                  <button className="btn btn-secondary" style={{ padding: '8px 14px', fontSize: 12 }}>Google Maps</button>
+                 <div className="contact-hq-buttons">
+                  <a
+                    href="https://waze.com/ul?ll=31.893,35.010&navigate=yes"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none', display: 'inline-block' }}
+                  >
+                    Waze
+                  </a>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=31.893,35.010"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none', display: 'inline-block' }}
+                  >
+                    Google Maps
+                  </a>
                 </div>
               </div>
             </div>
@@ -73,6 +88,7 @@ export default function Contact() {
                 <h2 className="section-title" style={{ fontSize: 44 }}>או <strong>השאירו פרטים.</strong></h2>
               </ScrollReveal>
               <form className="contact-form" onSubmit={submit}>
+                <input type="text" name="fax" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
                 <div className="contact-form-grid">
                   <FormField label="שם מלא" placeholder="ישראל ישראלי" name="name" required />
                   <FormField label="טלפון" placeholder="050-0000000" name="phone" type="tel" required />

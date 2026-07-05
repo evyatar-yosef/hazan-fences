@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
@@ -16,6 +17,30 @@ const posts = [
 ];
 
 export default function Articles() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('הכל');
+
+  const filteredPosts = posts.filter(post => {
+    // Tab Filter
+    if (activeTab !== 'הכל' && post.c !== activeTab) {
+      return false;
+    }
+    // Search Query Filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchTitle = post.t.toLowerCase().includes(q);
+      const matchCategory = post.c.toLowerCase().includes(q);
+      if (!matchTitle && !matchCategory) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const featuredPost = filteredPosts[0];
+  const sidebarPosts = filteredPosts.slice(1, 4);
+  const gridPosts = filteredPosts.slice(4);
+
   return (
     <>
       <Helmet>
@@ -38,62 +63,87 @@ export default function Articles() {
         <div className="container">
           <div className="articles-toolbar">
             <div className="articles-tabs">
-              {["הכל", "מדריכים", "מקרי בוחן", "רגולציה", "טיפים", "השוואות"].map((t, i) => (
-                <span key={t} className={`articles-tab ${i === 0 ? 'active' : ''}`}>{t}</span>
+              {["הכל", "מדריכים", "מקרי בוחן", "רגולציה", "טיפים", "השוואות"].map((t) => (
+                <span
+                  key={t}
+                  className={`articles-tab ${activeTab === t ? 'active' : ''}`}
+                  onClick={() => setActiveTab(t)}
+                  style={{ cursor: 'pointer', userSelect: 'none' }}
+                >
+                  {t}
+                </span>
               ))}
             </div>
-            <input className="articles-search" placeholder="חיפוש..." />
+            <input
+              className="articles-search"
+              placeholder="חיפוש..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
           </div>
 
-          {/* Featured + sidebar */}
-          <div className="articles-featured-layout">
-            <ScrollReveal>
-              <div className="articles-featured">
-                <PhotoCard src={posts[0].photo} style={{ height: 460 }} />
-                <div className="articles-featured-info">
-                  <div className="articles-featured-tags mono">
-                    <span className="articles-badge">FEATURED</span>
-                    <span>{posts[0].c.toUpperCase()} · {posts[0].d}</span>
-                  </div>
-                  <h3 className="articles-featured-title">{posts[0].t}</h3>
-                  <p className="articles-featured-desc">
-                    שבעה פרמטרים שחייבים לבחון לפני שמזמינים גדר לאתר בנייה. גובה, עומק עמוד, שיטת העיגון, מרחק בין הגדרות, ועוד.
-                  </p>
-                  <div className="articles-read-more">קריאה מלאה {Icons.arrow(16)}</div>
+          {filteredPosts.length > 0 ? (
+            <>
+              {/* Featured + sidebar */}
+              <div className="articles-featured-layout">
+                {featuredPost && (
+                  <ScrollReveal>
+                    <div className="articles-featured">
+                      <PhotoCard src={featuredPost.photo} style={{ height: 460 }} alt={featuredPost.t} />
+                      <div className="articles-featured-info">
+                        <div className="articles-featured-tags mono">
+                          <span className="articles-badge">FEATURED</span>
+                          <span>{featuredPost.c.toUpperCase()} · {featuredPost.d}</span>
+                        </div>
+                        <h3 className="articles-featured-title">{featuredPost.t}</h3>
+                        <p className="articles-featured-desc">
+                          שבעה פרמטרים שחייבים לבחון לפני שמזמינים גדר לאתר בנייה. גובה, עומק עמוד, שיטת העיגון, מרחק בין הגדרות, ועוד.
+                        </p>
+                        <div className="articles-read-more" style={{ cursor: 'pointer' }}>קריאה מלאה {Icons.arrow(16)}</div>
+                      </div>
+                    </div>
+                  </ScrollReveal>
+                )}
+
+                <div className="articles-sidebar-list">
+                  {sidebarPosts.map((post, i) => (
+                    <ScrollReveal key={i} delay={i + 1}>
+                      <div className="articles-sidebar-item" style={{ cursor: 'pointer' }}>
+                        <PhotoCard src={post.photo} style={{ height: 130, width: 130, flexShrink: 0 }} alt={post.t} />
+                        <div>
+                          <div className="mono articles-sidebar-cat">{post.c.toUpperCase()} · {post.r}</div>
+                          <div className="articles-sidebar-title">{post.t}</div>
+                          <div className="articles-sidebar-date">{post.d}</div>
+                        </div>
+                      </div>
+                    </ScrollReveal>
+                  ))}
                 </div>
               </div>
-            </ScrollReveal>
-            <div className="articles-sidebar-list">
-              {posts.slice(1, 4).map((post, i) => (
-                <ScrollReveal key={i} delay={i + 1}>
-                  <div className="articles-sidebar-item">
-                    <PhotoCard src={post.photo} style={{ height: 130, width: 130, flexShrink: 0 }} />
-                    <div>
-                      <div className="mono articles-sidebar-cat">{post.c.toUpperCase()} · {post.r}</div>
-                      <div className="articles-sidebar-title">{post.t}</div>
-                      <div className="articles-sidebar-date">{post.d}</div>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
 
-          {/* Grid */}
-          <div className="articles-grid">
-            {posts.slice(3).map((post, i) => (
-              <ScrollReveal key={i}>
-                <div className="articles-card">
-                  <PhotoCard src={post.photo} style={{ height: 220 }} />
-                  <div className="articles-card-info">
-                    <div className="mono articles-card-cat">{post.c.toUpperCase()} · {post.r}</div>
-                    <div className="articles-card-title">{post.t}</div>
-                    <div className="articles-card-date">{post.d}</div>
-                  </div>
+              {/* Grid */}
+              {gridPosts.length > 0 && (
+                <div className="articles-grid">
+                  {gridPosts.map((post, i) => (
+                    <ScrollReveal key={i}>
+                      <div className="articles-card" style={{ cursor: 'pointer' }}>
+                        <PhotoCard src={post.photo} style={{ height: 220 }} alt={post.t} />
+                        <div className="articles-card-info">
+                          <div className="mono articles-card-cat">{post.c.toUpperCase()} · {post.r}</div>
+                          <div className="articles-card-title">{post.t}</div>
+                          <div className="articles-card-date">{post.d}</div>
+                        </div>
+                      </div>
+                    </ScrollReveal>
+                  ))}
                 </div>
-              </ScrollReveal>
-            ))}
-          </div>
+              )}
+            </>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '60px 0', opacity: 0.7 }}>
+              לא נמצאו מאמרים המתאימים לחיפוש או לסינון שבחרתם.
+            </div>
+          )}
         </div>
       </section>
     </main>

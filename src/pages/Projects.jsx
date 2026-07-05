@@ -1,12 +1,71 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
-import { PHOTOS, PROJECTS } from '../data/siteData';
+import { PHOTOS } from '../data/siteData';
 import './Projects.css';
 
+const ALL_MOCK_PROJECTS = [
+  { id: 1, name: "מגדלי אקרו תל אביב", client: "שיכון ובינוי", scope: "2,400 מ׳ גידור היקפי", dur: "14 חודשים", photo: PHOTOS.construction1, type: "בנייה" },
+  { id: 2, name: "מחלף גליל ים", client: "נתיבי ישראל", scope: "1,800 מ׳ גדר בטיחות", dur: "8 חודשים", photo: PHOTOS.road, type: "תשתיות" },
+  { id: 3, name: "פסטיבל אביב פארק", client: "הפקות שרף", scope: "כ-950 מ׳ גידור אירוע", dur: "3 ימים", photo: PHOTOS.event, type: "אירועים" },
+  { id: 4, name: "שכונת סביון החדשה", client: "אשטרום", scope: "3,100 מ׳ + 4 שערים", dur: "22 חודשים", photo: PHOTOS.site1, type: "בנייה" },
+  { id: 5, name: "קו מטרו M3 — קטע 4", client: "דניה סיבוס", scope: "2×1,200 מ׳ איסכורית", dur: "פרויקט פעיל", photo: PHOTOS.construction3, type: "תשתיות" },
+  { id: 6, name: "אולימפיאדת נוער 2026", client: "משרד הספורט", scope: "כ-2,000 מ׳ גידור", dur: "5 ימים", photo: PHOTOS.crane, type: "אירועים" },
+  { id: 7, name: "פרויקט מגורים הרצליה", client: "תדהר", scope: "1,500 מ׳ גידור רשת", dur: "12 חודשים", photo: PHOTOS.construction2, type: "בנייה" },
+  { id: 8, name: "כביש 6 צפון", client: "נתיבי איילון", scope: "4,200 מ׳ גדר זמנית", dur: "18 חודשים", photo: PHOTOS.road, type: "תשתיות" },
+  { id: 9, name: "מרתון תל אביב", client: "עיריית תל אביב", scope: "3,500 מ׳ מחסומי קהל", dur: "יום אחד", photo: PHOTOS.event, type: "אירועים" },
+  { id: 10, name: "מתחם הייטק מתם חיפה", client: "מבנה", scope: "900 מ׳ גדר איסכורית", dur: "6 חודשים", photo: PHOTOS.blueprint, type: "בנייה" },
+  { id: 11, name: "שדרוג מסילת הרכבת לוד", client: "רכבת ישראל", scope: "2,500 מ׳ גדר בטיחות", dur: "10 חודשים", photo: PHOTOS.fenceNight, type: "תשתיות" },
+  { id: 12, name: "פסטיבל הג'אז אילת", client: "פורום הפקות", scope: "1,200 מ׳ גדר רשת", dur: "4 ימים", photo: PHOTOS.fenceMesh, type: "אירועים" },
+];
+
 export default function Projects() {
-  const allProjects = [...PROJECTS, ...PROJECTS].slice(0, 12);
+  const [filterType, setFilterType] = useState('all'); // all | construction | infra | events
+  const [visibleCount, setVisibleCount] = useState(6);
+  const [sortBy, setSortBy] = useState('newest'); // newest | oldest | name
+
+  const getFilteredProjects = () => {
+    return ALL_MOCK_PROJECTS.filter(p => {
+      if (filterType === 'construction') return p.type === 'בנייה';
+      if (filterType === 'infra') return p.type === 'תשתיות';
+      if (filterType === 'events') return p.type === 'אירועים';
+      return true;
+    });
+  };
+
+  const getSortedProjects = (projects) => {
+    return [...projects].sort((a, b) => {
+      if (sortBy === 'newest') return b.id - a.id;
+      if (sortBy === 'oldest') return a.id - b.id;
+      if (sortBy === 'name') return a.name.localeCompare(b.name, 'he');
+      return 0;
+    });
+  };
+
+  const filtered = getFilteredProjects();
+  const sortedAndFiltered = getSortedProjects(filtered);
+  const displayedProjects = sortedAndFiltered.slice(0, visibleCount);
+
+  // Tab counts
+  const totalCount = ALL_MOCK_PROJECTS.length;
+  const constructionCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'בנייה').length;
+  const infraCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'תשתיות').length;
+  const eventsCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'אירועים').length;
+
+  const handleLoadMore = () => {
+    setVisibleCount(prev => prev + 6);
+  };
+
+  const toggleSort = () => {
+    if (sortBy === 'newest') setSortBy('oldest');
+    else if (sortBy === 'oldest') setSortBy('name');
+    else setSortBy('newest');
+  };
+
+  const sortLabel = sortBy === 'newest' ? 'חדש ביותר' : sortBy === 'oldest' ? 'ישן ביותר' : 'שם';
+
   return (
     <>
       <Helmet>
@@ -29,11 +88,39 @@ export default function Projects() {
         <div className="container">
           <div className="proj-toolbar">
             <div className="proj-filter-buttons">
-              {["הכל (24)", "בנייה (14)", "תשתיות (6)", "אירועים (4)"].map((t, i) => (
-                <button key={t} className={`proj-filter-btn ${i === 0 ? 'active' : ''}`}>{t}</button>
-              ))}
+              <button
+                className={`proj-filter-btn ${filterType === 'all' ? 'active' : ''}`}
+                onClick={() => { setFilterType('all'); setVisibleCount(6); }}
+              >
+                הכל ({totalCount})
+              </button>
+              <button
+                className={`proj-filter-btn ${filterType === 'construction' ? 'active' : ''}`}
+                onClick={() => { setFilterType('construction'); setVisibleCount(6); }}
+              >
+                בנייה ({constructionCount})
+              </button>
+              <button
+                className={`proj-filter-btn ${filterType === 'infra' ? 'active' : ''}`}
+                onClick={() => { setFilterType('infra'); setVisibleCount(6); }}
+              >
+                תשתיות ({infraCount})
+              </button>
+              <button
+                className={`proj-filter-btn ${filterType === 'events' ? 'active' : ''}`}
+                onClick={() => { setFilterType('events'); setVisibleCount(6); }}
+              >
+                אירועים ({eventsCount})
+              </button>
             </div>
-            <div className="proj-sort mono">SORT · חדש ביותר ↓</div>
+            <div
+              className="proj-sort mono"
+              onClick={toggleSort}
+              style={{ cursor: 'pointer', userSelect: 'none' }}
+              role="button"
+            >
+              SORT · {sortLabel} ↓
+            </div>
           </div>
         </div>
       </section>
@@ -41,27 +128,35 @@ export default function Projects() {
       <section className="proj-grid-section">
         <div className="container">
           <div className="proj-grid">
-            {allProjects.map((proj, i) => (
-              <ScrollReveal key={i} delay={Math.min(i % 3 + 1, 3)}>
-                <div className="proj-card">
-                  <PhotoCard src={proj.photo} style={{ height: 240 }}>
-                    <div className="proj-card-badge mono">{proj.type}</div>
-                  </PhotoCard>
-                  <div className="proj-card-info">
-                    <div className="mono proj-card-meta">#{String(1800 + i).padStart(4, '0')} · {proj.client}</div>
-                    <div className="proj-card-name">{proj.name}</div>
-                    <div className="proj-card-details mono">
-                      <div><div className="proj-detail-label">SCOPE</div><div className="proj-detail-value">{proj.scope}</div></div>
-                      <div><div className="proj-detail-label">DURATION</div><div className="proj-detail-value">{proj.dur}</div></div>
+            {displayedProjects.length > 0 ? (
+              displayedProjects.map((proj, i) => (
+                <ScrollReveal key={proj.id} delay={Math.min(i % 3 + 1, 3)}>
+                  <div className="proj-card">
+                    <PhotoCard src={proj.photo} style={{ height: 240 }} alt={proj.name}>
+                      <div className="proj-card-badge mono">{proj.type}</div>
+                    </PhotoCard>
+                    <div className="proj-card-info">
+                      <div className="mono proj-card-meta">#{String(1800 + proj.id).padStart(4, '0')} · {proj.client}</div>
+                      <div className="proj-card-name">{proj.name}</div>
+                      <div className="proj-card-details mono">
+                        <div><div className="proj-detail-label">SCOPE</div><div className="proj-detail-value">{proj.scope}</div></div>
+                        <div><div className="proj-detail-label">DURATION</div><div className="proj-detail-value">{proj.dur}</div></div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </ScrollReveal>
-            ))}
+                </ScrollReveal>
+              ))
+            ) : (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 0', opacity: 0.7 }}>
+                לא נמצאו פרויקטים המתאימים לסינון הנבחר.
+              </div>
+            )}
           </div>
-          <div className="proj-load-more">
-            <button className="btn btn-secondary">טען עוד 12 פרויקטים ↓</button>
-          </div>
+          {visibleCount < sortedAndFiltered.length && (
+            <div className="proj-load-more">
+              <button className="btn btn-secondary" onClick={handleLoadMore}>טען עוד פרויקטים ↓</button>
+            </div>
+          )}
         </div>
       </section>
     </main>

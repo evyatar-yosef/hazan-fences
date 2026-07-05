@@ -11,6 +11,9 @@
 .rental-slider-section { margin-top: 32px; }
 .rental-slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .rental-slider-value { font-size: 36px; font-weight: 900; color: var(--text); line-height: 1; letter-spacing: -0.02em; }
+.rental-slider-input { font-size: 36px; font-weight: 900; color: var(--text); line-height: 1; letter-spacing: -0.02em; border: none; background: transparent; outline: none; font-family: inherit; width: 120px; text-align: left; padding: 0; direction: ltr; }
+.rental-slider-input::-webkit-outer-spin-button, .rental-slider-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rental-slider-input[type=number] { -moz-appearance: textfield; }
 .rental-slider-marks { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 10px; margin-top: 8px; letter-spacing: 0.15em; }
 .rental-dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .rental-services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import FormField from '../components/FormField';
@@ -55,6 +54,7 @@ export default function Rental() {
           <div className="rental-layout">
             {/* Form */}
             <form className="rental-form" onSubmit={submit}>
+              <input type="text" name="fax" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
               <input type="hidden" name="form_source" value="rental" />
               <div className="eyebrow mono">STEP 1 / 3 · פרטי הפרויקט</div>
 
@@ -73,7 +73,13 @@ export default function Rental() {
               <div className="rental-slider-section">
                 <div className="rental-slider-header">
                   <div className="mono rental-label">אורך כולל (מ׳)</div>
-                  <div className="rental-slider-value">{length}</div>
+                  <input
+                    type="number"
+                    className="rental-slider-input"
+                    value={length}
+                    onChange={e => setLength(Number(e.target.value))}
+                    min="1"
+                  />
                 </div>
                 <input
                   type="range" min="50" max="1000" value={length}
@@ -87,8 +93,8 @@ export default function Rental() {
 
               <div className="mono rental-label" style={{ marginTop: 32 }}>תאריכים</div>
               <div className="rental-dates-grid">
-                <FormField label="תאריך התחלה" placeholder="01/05/2026" name="start" />
-                <FormField label="תאריך סיום" placeholder="01/08/2026" name="end" />
+                <FormField label="תאריך התחלה" name="start_date" type="date" />
+                <FormField label="תאריך סיום" name="end_date" type="date" />
               </div>
 
               <div className="mono rental-label" style={{ marginTop: 32 }}>שירותים נוספים</div>

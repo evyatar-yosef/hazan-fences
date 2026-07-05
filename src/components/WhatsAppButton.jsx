@@ -1,10 +1,15 @@
 import Icons from './Icons';
+import { CONTACT_INFO } from '../data/siteData';
 import './WhatsAppButton.css';
 
 export default function WhatsAppButton() {
+  const rawPhone = CONTACT_INFO.whatsapp || '050-123-4567';
+  const cleanPhone = rawPhone.replace(/\D/g, '');
+  const formattedPhone = cleanPhone.startsWith('0') ? '972' + cleanPhone.slice(1) : cleanPhone;
+
   return (
     <a
-      href="https://wa.me/972501234567"
+      href={`https://wa.me/${formattedPhone}`}
       target="_blank"
       rel="noopener noreferrer"
       className="whatsapp-fab"

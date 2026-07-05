@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
@@ -19,8 +21,18 @@ const useCases = [
 ];
 
 export default function Product() {
+  const [activeImg, setActiveImg] = useState(PHOTOS.construction1);
+
   return (
-    <main>
+    <>
+      <Helmet>
+        <title>{`${product.name} — השכרה ומכירה | חזן גדרות`}</title>
+        <meta name="description" content={product.desc} />
+        <meta property="og:title" content={`${product.name} — חזן גדרות`} />
+        <meta property="og:description" content={product.desc} />
+        <link rel="canonical" href="https://hazan-fences.co.il/product" />
+      </Helmet>
+      <main>
       {/* Breadcrumb + Product */}
       <section className="prod-hero">
         <div className="container">
@@ -32,12 +44,21 @@ export default function Product() {
           </div>
           <div className="prod-layout">
             <div className="prod-gallery">
-              <PhotoCard src={PHOTOS.construction1} style={{ height: 540 }}>
+              <PhotoCard src={activeImg} style={{ height: 540 }}>
                 <div className="prod-stock mono">במלאי · 240 יח׳</div>
               </PhotoCard>
               <div className="prod-thumbs">
-                {[PHOTOS.construction2, PHOTOS.construction3, PHOTOS.crane, PHOTOS.site1].map((src, i) => (
-                  <PhotoCard key={i} src={src} style={{ height: 100 }} className={i === 0 ? 'prod-thumb-active' : ''} />
+                {[PHOTOS.construction1, PHOTOS.construction2, PHOTOS.construction3, PHOTOS.crane, PHOTOS.site1].map((src, i) => (
+                  <PhotoCard
+                    key={i}
+                    src={src}
+                    style={{ height: 100, cursor: 'pointer' }}
+                    className={activeImg === src ? 'prod-thumb-active' : ''}
+                    onClick={() => setActiveImg(src)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`הצג תמונה ${i + 1}`}
+                  />
                 ))}
               </div>
             </div>
@@ -127,5 +148,6 @@ export default function Product() {
         </div>
       </section>
     </main>
+    </>
   );
 }

@@ -1,15 +1,10 @@
-export default function PhotoCard({ src, alt = "", style, children, overlay, className = "" }) {
+export default function PhotoCard({ src, alt = "חזן גדרות", style, children, overlay, className = "", ...props }) {
   return (
-    <div className={`photo-card ${className}`} style={style}>
-      <div
-        className="photo-bg"
-        style={{
-          backgroundImage: `url(${src})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-        role="img"
-        aria-label={alt}
+    <div className={`photo-card ${className}`} style={style} {...props}>
+      <img
+        src={src}
+        alt={alt || "חזן גדרות"}
+        loading="lazy"
       />
       {overlay && <div className="photo-overlay" style={{ background: overlay }} />}
       {children}

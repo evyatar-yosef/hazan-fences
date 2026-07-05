@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
@@ -16,9 +17,9 @@ const PRODUCTS = [
 ];
 
 const FILTERS = [
-  { t: "גובה", opts: ["1.8 מ׳", "2.0 מ׳", "2.4 מ׳", "3.0 מ׳"] },
-  { t: "חומר", opts: ["פלדה מגולוונת", "פלדה צבועה", "פלדה כבדה"] },
-  { t: "סוג שימוש", opts: ["השכרה", "רכישה", "ארוך טווח"] },
+  { t: "גובה", opts: ["1.8 מ׳", "2.0 מ׳", "2.4 מ׳", "3.0 מ׳"], key: "height" },
+  { t: "חומר", opts: ["פלדה מגולוונת", "פלדה צבועה", "פלדה כבדה"], key: "material" },
+  { t: "סוג שימוש", opts: ["השכרה", "רכישה", "ארוך טווח"], key: "usage" },
 ];
 
 const FAQS = [
@@ -31,6 +32,51 @@ const FAQS = [
 
 export default function Category() {
   const cat = CATEGORIES[0];
+  const [activeFilters, setActiveFilters] = useState({
+    height: [],
+    material: [],
+    usage: []
+  });
+  const [sortBy, setSortBy] = useState('relevance');
+
+  const toggleFilter = (key, value) => {
+    setActiveFilters(prev => {
+      const current = prev[key];
+      const next = current.includes(value)
+        ? current.filter(v => v !== value)
+        : [...current, value];
+      return { ...prev, [key]: next };
+    });
+  };
+
+  const cycleSort = () => {
+    const options = ['relevance', 'name', 'id'];
+    const nextIdx = (options.indexOf(sortBy) + 1) % options.length;
+    setSortBy(options[nextIdx]);
+  };
+
+  const filteredProducts = PRODUCTS.filter(prod => {
+    if (activeFilters.height.length > 0 && !activeFilters.height.includes(prod.height)) {
+      return false;
+    }
+    if (activeFilters.material.length > 0 && !activeFilters.material.includes(prod.material)) {
+      return false;
+    }
+    return true;
+  });
+
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortBy === 'name') {
+      return a.name.localeCompare(b.name, 'he');
+    }
+    if (sortBy === 'id') {
+      return a.id.localeCompare(b.id);
+    }
+    return 0; // relevance
+  });
+
+  const sortLabel = sortBy === 'relevance' ? 'רלוונטיות' : sortBy === 'name' ? 'שם' : 'מק״ט';
+
   return (
     <>
       <Helmet>
@@ -101,14 +147,25 @@ export default function Category() {
               {FILTERS.map(f => (
                 <div key={f.t} className="cat-filter-group">
                   <div className="cat-filter-title">{f.t}</div>
-                  {f.opts.map((o, i) => (
-                    <label key={o} className="cat-filter-option">
-                      <div className={`cat-checkbox ${i === 0 ? 'checked' : ''}`}>
-                        {i === 0 && <span>✓</span>}
+                  {f.opts.map((o) => {
+                    const isChecked = activeFilters[f.key].includes(o);
+                    return (
+                      <div
+                        key={o}
+                        className="cat-filter-option"
+                        onClick={() => toggleFilter(f.key, o)}
+                        style={{ cursor: 'pointer' }}
+                        role="checkbox"
+                        aria-checked={isChecked}
+                        tabIndex={0}
+                      >
+                        <div className={`cat-checkbox ${isChecked ? 'checked' : ''}`}>
+                          {isChecked && <span>✓</span>}
+                        </div>
+                        <span>{o}</span>
                       </div>
-                      <span>{o}</span>
-                    </label>
-                  ))}
+                    );
+                  })}
                 </div>
               ))}
               <div className="cat-sidebar-cta">
@@ -124,30 +181,44 @@ export default function Category() {
             {/* Product Grid */}
             <div className="cat-main">
               <div className="cat-toolbar">
-                <div className="cat-count mono">{PRODUCTS.length} מוצרים בקטגוריה</div>
-                <div className="cat-sort mono">SORT · רלוונטיות ↓</div>
+                <div className="cat-count mono">{sortedProducts.length} מוצרים בקטגוריה</div>
+                <div
+                  className="cat-sort mono"
+                  onClick={cycleSort}
+                  style={{ cursor: 'pointer', userSelect: 'none' }}
+                  role="button"
+                  title="לחצו לשינוי סדר המיון"
+                >
+                  SORT · {sortLabel} ↓
+                </div>
               </div>
               <div className="cat-product-grid">
-                {PRODUCTS.map((prod) => (
-                  <ScrollReveal key={prod.id}>
-                    <Link to="/product" className="cat-product-card">
-                      <PhotoCard src={prod.photo} style={{ height: 240 }}>
-                        <div className="cat-product-id mono">{prod.id}</div>
-                      </PhotoCard>
-                      <div className="cat-product-info">
-                        <div className="cat-product-name">{prod.name}</div>
-                        <div className="cat-product-specs mono">
-                          <span>{prod.height}</span>
-                          <span className="cat-spec-sep">│</span>
-                          <span>{prod.material}</span>
+                {sortedProducts.length > 0 ? (
+                  sortedProducts.map((prod) => (
+                    <ScrollReveal key={prod.id}>
+                      <Link to="/product" className="cat-product-card">
+                        <PhotoCard src={prod.photo} style={{ height: 240 }} alt={prod.name}>
+                          <div className="cat-product-id mono">{prod.id}</div>
+                        </PhotoCard>
+                        <div className="cat-product-info">
+                          <div className="cat-product-name">{prod.name}</div>
+                          <div className="cat-product-specs mono">
+                            <span>{prod.height}</span>
+                            <span className="cat-spec-sep">│</span>
+                            <span>{prod.material}</span>
+                          </div>
+                          <div className="cat-product-link">
+                            <span>פרטים נוספים</span>
+                          </div>
                         </div>
-                        <div className="cat-product-link">
-                          <span>פרטים נוספים</span>
-                        </div>
-                      </div>
-                    </Link>
-                  </ScrollReveal>
-                ))}
+                      </Link>
+                    </ScrollReveal>
+                  ))
+                ) : (
+                  <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 0', opacity: 0.7 }}>
+                    לא נמצאו מוצרים המתאימים לסינון שבחרתם.
+                  </div>
+                )}
               </div>
             </div>
           </div>

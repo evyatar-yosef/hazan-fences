@@ -313,14 +313,15 @@ function CtaFormSection() {
 
         <ScrollReveal delay={2}>
           <form className="cta-form" onSubmit={submit}>
+            <input type="text" name="fax" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
             <div className="cta-form-grid">
               <FormField label="שם מלא" placeholder="ישראל ישראלי" name="name" required />
               <FormField label="טלפון" placeholder="050-0000000" name="phone" type="tel" required />
               <FormField label="דוא״ל" placeholder="you@example.com" full name="email" type="email" required />
               <FormField label="סוג פרויקט" placeholder="אתר בנייה / אירוע / תשתית" name="project_type" />
               <FormField label="אורך מוערך" placeholder="250 מ׳" name="length" />
-              <FormField label="תאריך התחלה" placeholder="01/05/2026" name="start_date" />
-              <FormField label="משך ההשכרה" placeholder="3 חודשים" name="duration" />
+              <FormField label="תאריך התחלה" name="start_date" type="date" />
+              <FormField label="תאריך סיום" name="end_date" type="date" />
               <FormField label="הערות" placeholder="שטח משופע, צריך אישור" full name="notes" />
             </div>
 
