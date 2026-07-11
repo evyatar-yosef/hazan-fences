@@ -56,6 +56,10 @@ export default function Rental() {
             <form className="rental-form" onSubmit={submit}>
               <input type="text" name="fax" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
               <input type="hidden" name="form_source" value="rental" />
+              <input type="hidden" name="project_type" value={CATEGORIES[selectedType]?.name || ''} />
+              <input type="hidden" name="length" value={`${length} מ׳`} />
+              <input type="hidden" name="services" value={SERVICES.filter((_, i) => services[i]).map(s => s.t).join(', ')} />
+              <input type="hidden" name="total_price" value={`${total.toLocaleString()} ₪`} />
               <div className="eyebrow mono">STEP 1 / 3 · פרטי הפרויקט</div>
 
               <div className="mono rental-label">סוג הגדר</div>
