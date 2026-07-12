@@ -1,5 +1,5 @@
 import { client } from '../sanityConfig';
-import { PRODUCTS, PROJECTS, FOOTER_LINKS, NAV_ITEMS } from '../data/siteData';
+import { PROJECTS, FOOTER_LINKS, NAV_ITEMS } from '../data/siteData';
 
 // GROQ queries for future CMS integration
 export const QUERIES = {
@@ -23,6 +23,11 @@ export const QUERIES = {
     dur,
     "photo": image.asset->url,
     type
+  }`,
+  heroSlides: `*[_type == "heroSlide"] | order(order asc) {
+    "photo": image.asset->url,
+    captionNum,
+    captionText
   }`
 };
 
@@ -30,6 +35,18 @@ export const QUERIES = {
  * Service to fetch data from Sanity CMS with automatic fallback to local siteData.js
  */
 export const sanityService = {
+  async getHeroSlides() {
+    try {
+      const data = await client.fetch(QUERIES.heroSlides);
+      if (data && data.length > 0) {
+        return data;
+      }
+    } catch (e) {
+      console.warn("Sanity fetch failed for heroSlides, falling back to local data.", e);
+    }
+    return null;
+  },
+
   async getSiteSettings() {
     try {
       const data = await client.fetch(QUERIES.siteSettings);
@@ -68,7 +85,7 @@ export const sanityService = {
     } catch (e) {
       console.warn("Sanity fetch failed for products, falling back to local data.", e);
     }
-    return PRODUCTS;
+    return [];
   },
 
   async getProjects() {

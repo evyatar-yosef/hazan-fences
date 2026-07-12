@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PhotoCard from '../components/PhotoCard';
@@ -5,6 +6,7 @@ import ScrollReveal from '../components/ScrollReveal';
 import FormField from '../components/FormField';
 import Icons from '../components/Icons';
 import { useFormSubmit } from '../hooks/useFormspree';
+import { sanityService } from '../services/sanityService';
 import { PHOTOS, CATEGORIES, CLIENTS, PROJECTS, STATS, PROCESS_STEPS, CONTACT_INFO } from '../data/siteData';
 import './Home.css';
 
@@ -43,8 +45,46 @@ export default function Home() {
   );
 }
 
+const DEFAULT_HERO_SLIDES = [
+  {
+    photo: PHOTOS.heroSite,
+    captionNum: "PROJECT № 1,847",
+    captionText: "מגדלי אקרו · תל אביב · 2,400 מ׳"
+  },
+  {
+    photo: PHOTOS.construction1,
+    captionNum: "PROJECT № 1,512",
+    captionText: "אתר בנייה גבעת שמואל · 1,200 מ׳"
+  },
+  {
+    photo: PHOTOS.construction2,
+    captionNum: "PROJECT № 1,604",
+    captionText: "נתיבי איילון צפון · 1,800 מ׳"
+  },
+  {
+    photo: PHOTOS.construction3,
+    captionNum: "PROJECT № 1,720",
+    captionText: "מתחם לוגיסטי מודיעין · 950 מ׳"
+  }
+];
+
 /* ===== HERO ===== */
 function HeroSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [slides, setSlides] = useState(DEFAULT_HERO_SLIDES);
+
+  useEffect(() => {
+    async function loadSlides() {
+      const data = await sanityService.getHeroSlides();
+      if (data && data.length > 0) {
+        setSlides(data);
+      }
+    }
+    loadSlides();
+  }, []);
+
+  const activeSlide = slides[activeIndex] || DEFAULT_HERO_SLIDES[0];
+
   return (
     <section className="hero-section">
       <div className="container">
@@ -69,17 +109,24 @@ function HeroSection() {
 
         <div className="hero-media">
           <PhotoCard
-            src={PHOTOS.heroSite}
+            src={activeSlide.photo}
             style={{ height: 520, width: '100%' }}
             overlay="linear-gradient(180deg, transparent 60%, rgba(11,13,16,0.4))"
           >
             <div className="hero-caption mono">
-              <div className="hero-caption-num">PROJECT № 1,847</div>
-              <div className="hero-caption-text">מגדלי אקרו · תל אביב · 2,400 מ׳</div>
+              <div className="hero-caption-num">{activeSlide.captionNum}</div>
+              <div className="hero-caption-text">{activeSlide.captionText}</div>
             </div>
             <div className="hero-dots mono">
-              {["01", "02", "03", "04"].map((n, i) => (
-                <div key={n} className={`hero-dot ${i === 0 ? 'active' : ''}`}>{n}</div>
+              {slides.map((_, i) => (
+                <div
+                  key={i}
+                  className={`hero-dot ${i === activeIndex ? 'active' : ''}`}
+                  onClick={() => setActiveIndex(i)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </div>
               ))}
             </div>
           </PhotoCard>
