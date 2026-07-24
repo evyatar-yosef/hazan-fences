@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
+import { sanityService } from '../services/sanityService';
 import { PHOTOS, CATEGORIES } from '../data/siteData';
 import './Category.css';
 
-const PRODUCTS = [
+const MOCK_PRODUCTS = [
   { id: "F-CON-2410", name: "גדר בנייה כבדה 2.4×1מ׳", height: "2.4 מ׳", material: "פלדה מגולוונת", weight: "32 ק״ג", photo: PHOTOS.construction1 },
   { id: "F-CON-2010", name: "גדר בנייה סטנדרטית 2×1מ׳", height: "2.0 מ׳", material: "פלדה מגולוונת", weight: "26 ק״ג", photo: PHOTOS.construction2 },
   { id: "F-CON-1808", name: "גדר בנייה קלה 1.8×0.8מ׳", height: "1.8 מ׳", material: "פלדה צבועה", weight: "18 ק״ג", photo: PHOTOS.construction3 },
@@ -31,13 +32,22 @@ const FAQS = [
 ];
 
 export default function Category() {
-  const cat = CATEGORIES[0];
+  const cat = CATEGORIES[0]; // Assuming static category details for now
+  const [products, setProducts] = useState(MOCK_PRODUCTS);
   const [activeFilters, setActiveFilters] = useState({
     height: [],
     material: [],
     usage: []
   });
   const [sortBy, setSortBy] = useState('relevance');
+
+  useEffect(() => {
+    sanityService.getProducts().then(data => {
+      if (data && data.length > 0) {
+        setProducts(data);
+      }
+    });
+  }, []);
 
   const toggleFilter = (key, value) => {
     setActiveFilters(prev => {
@@ -55,7 +65,7 @@ export default function Category() {
     setSortBy(options[nextIdx]);
   };
 
-  const filteredProducts = PRODUCTS.filter(prod => {
+  const filteredProducts = products.filter(prod => {
     if (activeFilters.height.length > 0 && !activeFilters.height.includes(prod.height)) {
       return false;
     }

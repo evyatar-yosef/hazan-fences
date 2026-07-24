@@ -3,7 +3,7 @@ import Logo from './Logo';
 import { CATEGORIES, FOOTER_LINKS, CONTACT_INFO } from '../data/siteData';
 import './Footer.css';
 
-export default function Footer() {
+export default function Footer({ settings }) {
   return (
     <footer className="site-footer" id="site-footer">
       <div className="container">
@@ -15,8 +15,8 @@ export default function Footer() {
               חזן פתרונות בתנועה — גידור מקצה לקצה. השכרה, מכירה, התקנה ופירוק לאתרי בנייה, אירועים ותשתיות מאז 2002.
             </p>
             <div className="footer-contact-info mono">
-              <div className="footer-phone" dir="ltr">{CONTACT_INFO.phone.replace(/-/g, '·')}</div>
-              <div className="footer-email">{CONTACT_INFO.email.toUpperCase()}</div>
+              <div className="footer-phone" dir="ltr">{(settings?.phone || CONTACT_INFO.phone).replace(/-/g, '·')}</div>
+              <div className="footer-email">{(settings?.email || CONTACT_INFO.email).toUpperCase()}</div>
             </div>
           </div>
 
@@ -40,9 +40,9 @@ export default function Footer() {
           <div className="footer-col">
             <div className="footer-col-title mono">יצירת קשר</div>
             <div className="footer-address">
-              <div>{CONTACT_INFO.address}</div>
-              <div dir="ltr" style={{ textAlign: "right" }}>{CONTACT_INFO.phone.replace(/-/g, '·')}</div>
-              <div>{CONTACT_INFO.email}</div>
+              <div>{settings?.address || CONTACT_INFO.address}</div>
+              <div dir="ltr" style={{ textAlign: "right" }}>{(settings?.phone || CONTACT_INFO.phone).replace(/-/g, '·')}</div>
+              <div>{settings?.email || CONTACT_INFO.email}</div>
             </div>
           </div>
         </div>

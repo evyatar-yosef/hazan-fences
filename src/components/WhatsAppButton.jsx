@@ -2,8 +2,8 @@ import Icons from './Icons';
 import { CONTACT_INFO } from '../data/siteData';
 import './WhatsAppButton.css';
 
-export default function WhatsAppButton() {
-  const rawPhone = CONTACT_INFO.whatsapp || '050-123-4567';
+export default function WhatsAppButton({ settings }) {
+  const rawPhone = settings?.whatsapp || CONTACT_INFO.whatsapp || '050-123-4567';
   const cleanPhone = rawPhone.replace(/\D/g, '');
   const formattedPhone = cleanPhone.startsWith('0') ? '972' + cleanPhone.slice(1) : cleanPhone;
 

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useOutletContext } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import ScrollReveal from '../components/ScrollReveal';
 import FormField from '../components/FormField';
@@ -7,14 +8,16 @@ import { useFormSubmit } from '../hooks/useFormspree';
 import { CONTACT_INFO } from '../data/siteData';
 import './Contact.css';
 
-const channels = [
-  { icon: Icons.phone, label: "קווי", v: CONTACT_INFO.phone, sub: "מענה אנושי 07:00–19:00" },
-  { icon: Icons.whatsapp, label: "וואטסאפ", v: CONTACT_INFO.whatsapp, sub: "הודעות 24/7" },
-  { icon: Icons.clock, label: "חירום", v: CONTACT_INFO.emergency, sub: "סופ״ש וחגים בלבד" },
-];
-
 export default function Contact() {
+  const { settings } = useOutletContext() || {};
   const { status, submit } = useFormSubmit('/api/contact');
+
+  const channels = [
+    { icon: Icons.phone, label: "קווי", v: settings?.phone || CONTACT_INFO.phone, sub: "מענה אנושי 07:00–19:00" },
+    { icon: Icons.whatsapp, label: "וואטסאפ", v: settings?.whatsapp || CONTACT_INFO.whatsapp, sub: "הודעות 24/7" },
+    { icon: Icons.clock, label: "חירום", v: CONTACT_INFO.emergency, sub: "סופ״ש וחגים בלבד" },
+  ];
+
   return (
     <>
       <Helmet>
@@ -56,8 +59,8 @@ export default function Contact() {
 
               <div className="contact-hq">
                 <div className="eyebrow mono">HQ · מודיעין</div>
-                <div className="contact-hq-address">{CONTACT_INFO.address}</div>
-                <div className="contact-hq-detail">{CONTACT_INFO.addressDetail}</div>
+                <div className="contact-hq-address">{settings?.address || CONTACT_INFO.address}</div>
+                <div className="contact-hq-detail">{settings?.addressDetail || CONTACT_INFO.addressDetail}</div>
                  <div className="contact-hq-buttons">
                   <a
                     href="https://waze.com/ul?ll=31.893,35.010&navigate=yes"

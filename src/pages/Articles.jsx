@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
 import Icons from '../components/Icons';
+import { sanityService } from '../services/sanityService';
 import { PHOTOS } from '../data/siteData';
 import './Articles.css';
 
-const posts = [
+const MOCK_POSTS = [
   { t: "איך בוחרים גדר לאתר בנייה? מדריך 2026", c: "מדריכים", d: "12 באפריל 2026", r: "8 דק׳", photo: PHOTOS.construction1 },
   { t: "תקן ישראלי 4273 — מה באמת חייבים לדעת", c: "רגולציה", d: "3 באפריל 2026", r: "5 דק׳", photo: PHOTOS.blueprint },
   { t: "גידור פסטיבל: לקחים מפסטיבל האביב", c: "מקרי בוחן", d: "28 במרץ 2026", r: "6 דק׳", photo: PHOTOS.event },
@@ -17,8 +18,17 @@ const posts = [
 ];
 
 export default function Articles() {
+  const [posts, setPosts] = useState(MOCK_POSTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('הכל');
+
+  useEffect(() => {
+    sanityService.getArticles().then(data => {
+      if (data && data.length > 0) {
+        setPosts(data);
+      }
+    });
+  }, []);
 
   const filteredPosts = posts.filter(post => {
     // Tab Filter
@@ -28,8 +38,8 @@ export default function Articles() {
     // Search Query Filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchTitle = post.t.toLowerCase().includes(q);
-      const matchCategory = post.c.toLowerCase().includes(q);
+      const matchTitle = (post.t || '').toLowerCase().includes(q);
+      const matchCategory = (post.c || '').toLowerCase().includes(q);
       if (!matchTitle && !matchCategory) {
         return false;
       }
@@ -37,9 +47,9 @@ export default function Articles() {
     return true;
   });
 
-  const featuredPost = filteredPosts[0];
-  const sidebarPosts = filteredPosts.slice(1, 4);
-  const gridPosts = filteredPosts.slice(4);
+  const featuredPost = filteredPosts.find(p => p.featured) || filteredPosts[0];
+  const sidebarPosts = filteredPosts.filter(p => p !== featuredPost).slice(0, 3);
+  const gridPosts = filteredPosts.filter(p => p !== featuredPost).slice(3);
 
   return (
     <>

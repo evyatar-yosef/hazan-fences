@@ -1,19 +1,22 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
 import Icons from '../components/Icons';
+import { sanityService } from '../services/sanityService';
 import { PHOTOS, CATEGORIES } from '../data/siteData';
 import './Product.css';
 
-const product = {
+const MOCK_PRODUCT = {
   id: "F-CON-2410", name: "גדר בנייה כבדה 2.4×1מ׳", cat: "גדרות לאתרי בנייה",
   desc: "גדר היקפית כבדה לאתרי בנייה פעילים, עם רגליות מגולוונות וחיבורי מיתר מהירים. עומדת בתקן ישראלי 4273. בשימוש על ידי שיכון ובינוי, אשטרום ודניה סיבוס.",
+  photo: PHOTOS.construction1,
+  specs: [["גובה","2.4 מ׳"],["אורך פאנל","2.4 מ׳"],["משקל","32 ק״ג"],["חומר","פלדה מגולוונת חמה"],["עובי תיל","4 מ״מ"],["צפיפות רשת","75×150 מ״מ"],["סוג בסיס","פלסטיק/בטון"],["תקן","ת״י 4273"]],
+  features: ["עמיד בתנאי שטח קשים — חום, גשם, רוח עד 80 קמ״ש","רגליות פלסטיק כבדות עם מילוי חצץ או בטון","חיבורי מיתר מהירים ללא כלים","מותאם לתקני בטיחות העבודה הישראליים","אריזה אנכית — חוסך 60% מנפח האחסון"],
 };
-const specs = [["גובה","2.4 מ׳"],["אורך פאנל","2.4 מ׳"],["משקל","32 ק״ג"],["חומר","פלדה מגולוונת חמה"],["עובי תיל","4 מ״מ"],["צפיפות רשת","75×150 מ״מ"],["סוג בסיס","פלסטיק/בטון"],["תקן","ת״י 4273"]];
-const features = ["עמיד בתנאי שטח קשים — חום, גשם, רוח עד 80 קמ״ש","רגליות פלסטיק כבדות עם מילוי חצץ או בטון","חיבורי מיתר מהירים ללא כלים","מותאם לתקני בטיחות העבודה הישראליים","אריזה אנכית — חוסך 60% מנפח האחסון"];
+
 const useCases = [
   { t: "אתרי בנייה היקפיים", d: "גידור מלא של אתר במגדלים ופרויקטים גדולים", photo: PHOTOS.construction1 },
   { t: "תשתיות וכבישים", d: "הפרדה בין שטח עבודה לתנועה פעילה", photo: PHOTOS.road },
@@ -21,7 +24,42 @@ const useCases = [
 ];
 
 export default function Product() {
+  const { id } = useParams();
+  const [product, setProduct] = useState(MOCK_PRODUCT);
   const [activeImg, setActiveImg] = useState(PHOTOS.construction1);
+
+  useEffect(() => {
+    sanityService.getProducts().then(data => {
+      if (data && data.length > 0) {
+        const found = data.find(p => p.id === id);
+        if (found) {
+          setProduct({
+            id: found.id,
+            name: found.name,
+            cat: found.category?.name || "מוצרים",
+            desc: found.desc,
+            photo: found.photo || PHOTOS.construction1,
+            specs: found.specs?.length > 0 ? found.specs : MOCK_PRODUCT.specs,
+            features: found.features?.length > 0 ? found.features : MOCK_PRODUCT.features,
+          });
+          setActiveImg(found.photo || PHOTOS.construction1);
+        } else {
+          // fallback to first if not found (for demo)
+          const p = data[0];
+          setProduct({
+            id: p.id,
+            name: p.name,
+            cat: p.category?.name || "מוצרים",
+            desc: p.desc,
+            photo: p.photo || PHOTOS.construction1,
+            specs: p.specs?.length > 0 ? p.specs : MOCK_PRODUCT.specs,
+            features: p.features?.length > 0 ? p.features : MOCK_PRODUCT.features,
+          });
+          setActiveImg(p.photo || PHOTOS.construction1);
+        }
+      }
+    });
+  }, [id]);
 
   return (
     <>
@@ -75,7 +113,7 @@ export default function Product() {
                 <div className="eyebrow mono">SPECIFICATIONS · מפרט</div>
                 <table className="prod-specs-table">
                   <tbody>
-                    {specs.map(([k, v], i) => (
+                    {product.specs?.map(([k, v], i) => (
                       <tr key={i}><td className="mono">{k}</td><td>{v}</td></tr>
                     ))}
                   </tbody>
@@ -95,7 +133,7 @@ export default function Product() {
               <h2 className="section-title" style={{ fontSize: 44, lineHeight: 1 }}>למה בוחרים <strong>בה.</strong></h2>
             </ScrollReveal>
             <div className="prod-features-list">
-              {features.map((f, i) => (
+              {product.features?.map((f, i) => (
                 <ScrollReveal key={i} delay={i + 1}>
                   <div className="prod-feature-item">
                     <div className="mono prod-feature-num">0{i + 1}</div>

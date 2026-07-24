@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHero from '../components/PageHero';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
+import { sanityService } from '../services/sanityService';
 import { PHOTOS } from '../data/siteData';
 import './Projects.css';
 
@@ -22,12 +23,21 @@ const ALL_MOCK_PROJECTS = [
 ];
 
 export default function Projects() {
+  const [projectsList, setProjectsList] = useState(ALL_MOCK_PROJECTS);
   const [filterType, setFilterType] = useState('all'); // all | construction | infra | events
   const [visibleCount, setVisibleCount] = useState(6);
   const [sortBy, setSortBy] = useState('newest'); // newest | oldest | name
 
+  useEffect(() => {
+    sanityService.getProjects().then(data => {
+      if (data && data.length > 0) {
+        setProjectsList(data);
+      }
+    });
+  }, []);
+
   const getFilteredProjects = () => {
-    return ALL_MOCK_PROJECTS.filter(p => {
+    return projectsList.filter(p => {
       if (filterType === 'construction') return p.type === 'בנייה';
       if (filterType === 'infra') return p.type === 'תשתיות';
       if (filterType === 'events') return p.type === 'אירועים';
@@ -37,9 +47,9 @@ export default function Projects() {
 
   const getSortedProjects = (projects) => {
     return [...projects].sort((a, b) => {
-      if (sortBy === 'newest') return b.id - a.id;
-      if (sortBy === 'oldest') return a.id - b.id;
-      if (sortBy === 'name') return a.name.localeCompare(b.name, 'he');
+      if (sortBy === 'newest') return (b.id || 0) - (a.id || 0);
+      if (sortBy === 'oldest') return (a.id || 0) - (b.id || 0);
+      if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '', 'he');
       return 0;
     });
   };
@@ -49,10 +59,10 @@ export default function Projects() {
   const displayedProjects = sortedAndFiltered.slice(0, visibleCount);
 
   // Tab counts
-  const totalCount = ALL_MOCK_PROJECTS.length;
-  const constructionCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'בנייה').length;
-  const infraCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'תשתיות').length;
-  const eventsCount = ALL_MOCK_PROJECTS.filter(p => p.type === 'אירועים').length;
+  const totalCount = projectsList.length;
+  const constructionCount = projectsList.filter(p => p.type === 'בנייה').length;
+  const infraCount = projectsList.filter(p => p.type === 'תשתיות').length;
+  const eventsCount = projectsList.filter(p => p.type === 'אירועים').length;
 
   const handleLoadMore = () => {
     setVisibleCount(prev => prev + 6);

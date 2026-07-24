@@ -5,7 +5,7 @@ import Icons from './Icons';
 import { NAV_ITEMS, CONTACT_INFO } from '../data/siteData';
 import './Header.css';
 
-export default function Header() {
+export default function Header({ settings }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -58,8 +58,8 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
-            <a href={`tel:${CONTACT_INFO.phone}`} className="header-phone mono desktop-only" dir="ltr">
-              {CONTACT_INFO.phone.replace(/-/g, '·')}
+            <a href={`tel:${settings?.phone || CONTACT_INFO.phone}`} className="header-phone mono desktop-only" dir="ltr">
+              {(settings?.phone || CONTACT_INFO.phone).replace(/-/g, '·')}
             </a>
             <Link to="/contact" className="btn btn-blue header-cta desktop-only">
               הצעת מחיר
@@ -91,8 +91,8 @@ export default function Header() {
           ))}
         </nav>
         <div className="mobile-menu-footer">
-          <a href={`tel:${CONTACT_INFO.phone}`} className="mobile-phone mono" dir="ltr">
-            {CONTACT_INFO.phone}
+          <a href={`tel:${settings?.phone || CONTACT_INFO.phone}`} className="mobile-phone mono" dir="ltr">
+            {settings?.phone || CONTACT_INFO.phone}
           </a>
           <Link to="/contact" className="btn btn-primary" style={{ width: '100%' }}>
             הצעת מחיר ←

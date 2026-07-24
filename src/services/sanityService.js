@@ -4,7 +4,16 @@ import { PROJECTS, FOOTER_LINKS, NAV_ITEMS } from '../data/siteData';
 // GROQ queries for future CMS integration
 export const QUERIES = {
   siteSettings: `*[_type == "siteSettings"][0]`,
-  articles: `*[_type == "article"] | order(date desc)`,
+  articles: `*[_type == "article"] | order(date desc) {
+    "id": _id,
+    "t": title,
+    "c": category,
+    "d": date,
+    "r": readTime,
+    excerpt,
+    "photo": image.asset->url,
+    featured
+  }`,
   products: `*[_type == "product"] {
     name,
     "id": id.current,
@@ -16,13 +25,13 @@ export const QUERIES = {
     specifications
   }`,
   projects: `*[_type == "project"] {
-    id,
-    name,
+    "id": _id,
+    "name": title,
     client,
-    scope,
-    dur,
+    "scope": category,
+    "dur": duration,
     "photo": image.asset->url,
-    type
+    "type": category
   }`,
   heroSlides: `*[_type == "heroSlide"] | order(order asc) {
     "photo": image.asset->url,
@@ -85,7 +94,7 @@ export const sanityService = {
     } catch (e) {
       console.warn("Sanity fetch failed for products, falling back to local data.", e);
     }
-    return [];
+    return null;
   },
 
   async getProjects() {
@@ -97,6 +106,18 @@ export const sanityService = {
     } catch (e) {
       console.warn("Sanity fetch failed for projects, falling back to local data.", e);
     }
-    return PROJECTS;
+    return null; // The page component has its own fallback
+  },
+
+  async getArticles() {
+    try {
+      const data = await client.fetch(QUERIES.articles);
+      if (data && data.length > 0) {
+        return data;
+      }
+    } catch (e) {
+      console.warn("Sanity fetch failed for articles, falling back to local data.", e);
+    }
+    return null; // The page component has its own fallback
   }
 };
