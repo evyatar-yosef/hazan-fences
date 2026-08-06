@@ -23,7 +23,8 @@ const ALL_MOCK_PROJECTS = [
 ];
 
 export default function Projects() {
-  const [projectsList, setProjectsList] = useState(ALL_MOCK_PROJECTS);
+  const [projectsList, setProjectsList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('all'); // all | construction | infra | events
   const [visibleCount, setVisibleCount] = useState(6);
   const [sortBy, setSortBy] = useState('newest'); // newest | oldest | name
@@ -32,7 +33,10 @@ export default function Projects() {
     sanityService.getProjects().then(data => {
       if (data && data.length > 0) {
         setProjectsList(data);
+      } else {
+        setProjectsList(ALL_MOCK_PROJECTS);
       }
+      setLoading(false);
     });
   }, []);
 
@@ -82,6 +86,13 @@ export default function Projects() {
         <title>פרויקטים נבחרים — גידור אתרי בנייה ואירועים | חזן גדרות</title>
         <meta name="description" content="מעל מ-1,800 פרויקטי גידור בישראל. אתרי בנייה, תשתיות, אירועים ופסטיבלים. לקוחות כגון: שיכון ובינוי, אריאל, סולל בניין, פרויקטי רכבת." />
         <meta property="og:title" content="פרויקטים — חזן גדרות" />
+        <meta property="og:description" content="מעל מ-1,800 פרויקטי גידור בישראל. אתרי בנייה, תשתיות, אירועים ופסטיבלים." />
+        <meta property="og:url" content="https://hazan-fences.co.il/projects" />
+        <meta property="og:image" content="https://hazan-fences.co.il/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="פרויקטים — חזן גדרות" />
+        <meta name="twitter:description" content="מעל מ-1,800 פרויקטי גידור בישראל." />
+        <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/projects" />
       </Helmet>
       <main>
@@ -138,7 +149,21 @@ export default function Projects() {
       <section className="proj-grid-section">
         <div className="container">
           <div className="proj-grid">
-            {displayedProjects.length > 0 ? (
+            {loading ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="proj-card" style={{ opacity: 0.5, pointerEvents: 'none' }}>
+                  <div style={{ height: 240, backgroundColor: '#1a1a1a', borderRadius: 4 }} />
+                  <div className="proj-card-info">
+                    <div style={{ height: 14, width: '40%', backgroundColor: '#333', marginBottom: 12, borderRadius: 2 }} />
+                    <div style={{ height: 20, width: '70%', backgroundColor: '#222', marginBottom: 16, borderRadius: 2 }} />
+                    <div style={{ display: 'flex', gap: 16 }}>
+                      <div style={{ height: 14, width: '30%', backgroundColor: '#333', borderRadius: 2 }} />
+                      <div style={{ height: 14, width: '30%', backgroundColor: '#333', borderRadius: 2 }} />
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : displayedProjects.length > 0 ? (
               displayedProjects.map((proj, i) => (
                 <ScrollReveal key={proj.id} delay={Math.min(i % 3 + 1, 3)}>
                   <div className="proj-card">

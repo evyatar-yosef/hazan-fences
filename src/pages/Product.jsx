@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import PageHero from '../components/PageHero';
+
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
 import Icons from '../components/Icons';
@@ -61,6 +61,19 @@ export default function Product() {
     });
   }, [id]);
 
+  const structuredData = {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.photo,
+    "description": product.desc,
+    "sku": product.id,
+    "brand": {
+      "@type": "Brand",
+      "name": "חזן גדרות"
+    }
+  };
+
   return (
     <>
       <Helmet>
@@ -68,7 +81,16 @@ export default function Product() {
         <meta name="description" content={product.desc} />
         <meta property="og:title" content={`${product.name} — חזן גדרות`} />
         <meta property="og:description" content={product.desc} />
-        <link rel="canonical" href="https://hazan-fences.co.il/product" />
+        <meta property="og:url" content={`https://hazan-fences.co.il/product/${product.id}`} />
+        <meta property="og:image" content={product.photo || "https://hazan-fences.co.il/og-image.png"} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`${product.name} — חזן גדרות`} />
+        <meta name="twitter:description" content={product.desc} />
+        <meta name="twitter:image" content={product.photo || "https://hazan-fences.co.il/og-image.png"} />
+        <link rel="canonical" href={`https://hazan-fences.co.il/product/${product.id}`} />
+        <script type="application/ld+json">
+          {JSON.stringify(structuredData)}
+        </script>
       </Helmet>
       <main>
       {/* Breadcrumb + Product */}

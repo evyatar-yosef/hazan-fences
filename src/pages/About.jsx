@@ -31,6 +31,13 @@ export default function About() {
         <title>אודות חזן גדרות — 24 שנות ניסיון בגידור מקצועי</title>
         <meta name="description" content="חזן גדרות נוסדה ב-2002 ומאז ביצעה מעל מ-1,800 פרויקטים של גידור ברחבי ישראל. תקן ישראלי 4273, ISO 9001, צוותי התקנה ארציים." />
         <meta property="og:title" content="אודות חזן גדרות — 24 שנות ניסיון" />
+        <meta property="og:description" content="חזן גדרות נוסדה ב-2002 ומאז ביצעה מעל מ-1,800 פרויקטים של גידור ברחבי ישראל. פתרונות גידור מקצה לקצה." />
+        <meta property="og:url" content="https://hazan-fences.co.il/about" />
+        <meta property="og:image" content="https://hazan-fences.co.il/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="אודות חזן גדרות" />
+        <meta name="twitter:description" content="24 שנות ניסיון בגידור לאתרי בנייה, אירועים ותשתיות." />
+        <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/about" />
       </Helmet>
       <main>

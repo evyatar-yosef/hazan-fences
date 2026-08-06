@@ -35,8 +35,15 @@ export default function Rental() {
     <>
       <Helmet>
         <title>מחשבון השכרת גדרות זמניות — מחיר מיידי | חזן גדרות</title>
-        <meta name="description" content="חשב מחיר השכרת גדר זמנית לאתר הבנייה שלך בזמן אמתי. השכרת גדרות זמניות כוללת הובלה, התקנה ופירוק. הצעה רשמית תוך שעה." />
+        <meta name="description" content="חשב מחיר השכרת גדר זמנית לאתר הבנייה שלך בזמן אמת. השכרת גדרות זמניות כוללת הובלה, התקנה ופירוק. הצעה רשמית תוך שעה." />
         <meta property="og:title" content="השכרת גדרות זמניות — מחשבון מחירים" />
+        <meta property="og:description" content="חשב מחיר השכרת גדר זמנית לאתר הבנייה שלך בזמן אמת. הצעה רשמית תוך שעה." />
+        <meta property="og:url" content="https://hazan-fences.co.il/rental" />
+        <meta property="og:image" content="https://hazan-fences.co.il/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="השכרת גדרות זמניות — מחשבון מחירים" />
+        <meta name="twitter:description" content="חשב מחיר השכרת גדר זמנית לאתר הבנייה שלך בזמן אמת." />
+        <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/rental" />
       </Helmet>
       <main>

@@ -35,6 +35,12 @@ export const project = {
       type: 'string',
     },
     {
+      name: 'scope',
+      title: 'Project Scope',
+      type: 'string',
+      description: 'לדוגמה: 2,400 מ׳ גידור היקפי',
+    },
+    {
       name: 'image',
       title: 'Project Image',
       type: 'image',

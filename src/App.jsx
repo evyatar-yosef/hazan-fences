@@ -1,9 +1,11 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import { sanityService } from './services/sanityService';
+import { CONTACT_INFO } from './data/siteData';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -20,8 +22,36 @@ export default function App() {
     });
   }, []);
 
+  const phone = settings?.phone || CONTACT_INFO.phone;
+  const email = settings?.email || CONTACT_INFO.email;
+  const address = settings?.address || CONTACT_INFO.address;
+
+  // JSON-LD structured data for Local Business
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "חזן פתרונות בתנועה",
+    "image": "https://hazan-fences.co.il/favicon.svg",
+    "url": "https://hazan-fences.co.il/",
+    "telephone": phone,
+    "email": email,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": address,
+      "addressLocality": "מודיעין",
+      "addressCountry": "IL"
+    },
+    "openingHours": "Su,Mo,Tu,We,Th 07:00-19:00",
+    "priceRange": "$$"
+  };
+
   return (
     <div className="site-wrapper" dir="rtl">
+      <Helmet>
+        <script type="application/ld+json">
+          {JSON.stringify(structuredData)}
+        </script>
+      </Helmet>
       <Header settings={settings} />
       <Outlet context={{ settings }} />
       <Footer settings={settings} />

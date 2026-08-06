@@ -18,7 +18,8 @@ const MOCK_POSTS = [
 ];
 
 export default function Articles() {
-  const [posts, setPosts] = useState(MOCK_POSTS);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('הכל');
 
@@ -26,7 +27,10 @@ export default function Articles() {
     sanityService.getArticles().then(data => {
       if (data && data.length > 0) {
         setPosts(data);
+      } else {
+        setPosts(MOCK_POSTS);
       }
+      setLoading(false);
     });
   }, []);
 
@@ -57,6 +61,13 @@ export default function Articles() {
         <title>בלוג גידור — מדריכים, טיפים ומקרי בוחן | חזן גדרות</title>
         <meta name="description" content="מאמרים מקצועיים על גידור: איך לבחור גדר לאתר בנייה, תקן ישראלי 4273, איסכורית מול רשת, טעויות נפוצות ועוד. 24 שנות של ידע מהשטח." />
         <meta property="og:title" content="בלוג גידור — מדריכים וטיפים מחזן גדרות" />
+        <meta property="og:description" content="מאמרים מקצועיים על גידור, תקנים, איסכורית מול רשת וטיפים מהשטח." />
+        <meta property="og:url" content="https://hazan-fences.co.il/articles" />
+        <meta property="og:image" content="https://hazan-fences.co.il/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="בלוג גידור — חזן גדרות" />
+        <meta name="twitter:description" content="מאמרים ומדריכים מקצועיים בנושאי גידור ותקנים." />
+        <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/articles" />
       </Helmet>
       <main>
@@ -92,40 +103,56 @@ export default function Articles() {
             />
           </div>
 
-          {filteredPosts.length > 0 ? (
+          {loading ? (
+            <div style={{ padding: '60px 0', display: 'flex', flexDirection: 'column', gap: 32 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 32 }}>
+                <div style={{ height: 400, backgroundColor: '#1a1a1a', borderRadius: 4, opacity: 0.5 }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  <div style={{ height: 120, backgroundColor: '#1a1a1a', borderRadius: 4, opacity: 0.5 }} />
+                  <div style={{ height: 120, backgroundColor: '#1a1a1a', borderRadius: 4, opacity: 0.5 }} />
+                  <div style={{ height: 120, backgroundColor: '#1a1a1a', borderRadius: 4, opacity: 0.5 }} />
+                </div>
+              </div>
+            </div>
+          ) : filteredPosts.length > 0 ? (
             <>
-              {/* Featured + sidebar */}
+              {/* Featured + Sidebar */}
               <div className="articles-featured-layout">
                 {featuredPost && (
                   <ScrollReveal>
-                    <div className="articles-featured">
-                      <PhotoCard src={featuredPost.photo} style={{ height: 460 }} alt={featuredPost.t} />
-                      <div className="articles-featured-info">
-                        <div className="articles-featured-tags mono">
-                          <span className="articles-badge">FEATURED</span>
-                          <span>{featuredPost.c.toUpperCase()} · {featuredPost.d}</span>
+                    <Link to={`/articles/${featuredPost.id || 'how-to-choose-fence-2026'}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <div className="articles-featured" style={{ cursor: 'pointer' }}>
+                        <PhotoCard src={featuredPost.photo} style={{ height: 400 }} alt={featuredPost.t}>
+                          <div className="articles-featured-badge mono">FEATURED</div>
+                        </PhotoCard>
+                        <div className="articles-featured-info">
+                          <div className="mono" style={{ color: 'var(--brand-orange)', marginBottom: 8, fontSize: 13, letterSpacing: '0.05em' }}>
+                            <span>{featuredPost.c?.toUpperCase()} · {featuredPost.d}</span>
+                          </div>
+                          <h3 className="articles-featured-title">{featuredPost.t}</h3>
+                          <p className="articles-featured-desc">
+                            {featuredPost.excerpt || "שבעה פרמטרים שחייבים לבחון לפני שמזמינים גדר לאתר בנייה. גובה, עומק עמוד, שיטת העיגון, מרחק בין הגדרות, ועוד."}
+                          </p>
+                          <div className="articles-read-more">קריאה מלאה {Icons.arrow(16)}</div>
                         </div>
-                        <h3 className="articles-featured-title">{featuredPost.t}</h3>
-                        <p className="articles-featured-desc">
-                          שבעה פרמטרים שחייבים לבחון לפני שמזמינים גדר לאתר בנייה. גובה, עומק עמוד, שיטת העיגון, מרחק בין הגדרות, ועוד.
-                        </p>
-                        <div className="articles-read-more" style={{ cursor: 'pointer' }}>קריאה מלאה {Icons.arrow(16)}</div>
                       </div>
-                    </div>
+                    </Link>
                   </ScrollReveal>
                 )}
 
                 <div className="articles-sidebar-list">
                   {sidebarPosts.map((post, i) => (
                     <ScrollReveal key={i} delay={i + 1}>
-                      <div className="articles-sidebar-item" style={{ cursor: 'pointer' }}>
-                        <PhotoCard src={post.photo} style={{ height: 130, width: 130, flexShrink: 0 }} alt={post.t} />
-                        <div>
-                          <div className="mono articles-sidebar-cat">{post.c.toUpperCase()} · {post.r}</div>
-                          <div className="articles-sidebar-title">{post.t}</div>
-                          <div className="articles-sidebar-date">{post.d}</div>
+                      <Link to={`/articles/${post.id || 'israeli-standard-4273'}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                        <div className="articles-sidebar-item" style={{ cursor: 'pointer' }}>
+                          <PhotoCard src={post.photo} style={{ height: 130, width: 130, flexShrink: 0 }} alt={post.t} />
+                          <div>
+                            <div className="mono articles-sidebar-cat">{post.c?.toUpperCase()} · {post.r}</div>
+                            <div className="articles-sidebar-title">{post.t}</div>
+                            <div className="articles-sidebar-date">{post.d}</div>
+                          </div>
                         </div>
-                      </div>
+                      </Link>
                     </ScrollReveal>
                   ))}
                 </div>
@@ -136,14 +163,16 @@ export default function Articles() {
                 <div className="articles-grid">
                   {gridPosts.map((post, i) => (
                     <ScrollReveal key={i}>
-                      <div className="articles-card" style={{ cursor: 'pointer' }}>
-                        <PhotoCard src={post.photo} style={{ height: 220 }} alt={post.t} />
-                        <div className="articles-card-info">
-                          <div className="mono articles-card-cat">{post.c.toUpperCase()} · {post.r}</div>
-                          <div className="articles-card-title">{post.t}</div>
-                          <div className="articles-card-date">{post.d}</div>
+                      <Link to={`/articles/${post.id || 'festival-fencing-lessons'}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                        <div className="articles-card" style={{ cursor: 'pointer' }}>
+                          <PhotoCard src={post.photo} style={{ height: 220 }} alt={post.t} />
+                          <div className="articles-card-info">
+                            <div className="mono articles-card-cat">{post.c?.toUpperCase()} · {post.r}</div>
+                            <div className="articles-card-title">{post.t}</div>
+                            <div className="articles-card-date">{post.d}</div>
+                          </div>
                         </div>
-                      </div>
+                      </Link>
                     </ScrollReveal>
                   ))}
                 </div>

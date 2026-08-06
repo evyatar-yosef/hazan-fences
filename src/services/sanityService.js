@@ -17,7 +17,7 @@ export const QUERIES = {
   products: `*[_type == "product"] {
     name,
     "id": id.current,
-    category->{name, "code": code},
+    category->{ "name": title, "code": id.current },
     shortDescription,
     "photo": image.asset->url,
     features,
@@ -28,7 +28,7 @@ export const QUERIES = {
     "id": _id,
     "name": title,
     client,
-    "scope": category,
+    scope,
     "dur": duration,
     "photo": image.asset->url,
     "type": category

@@ -32,7 +32,7 @@ export default function Footer({ settings }) {
           <div className="footer-col">
             <div className="footer-col-title mono">דפי SEO</div>
             {FOOTER_LINKS.slice(0, 6).map(l => (
-              <Link key={l} to="/category" className="footer-link">{l}</Link>
+              <Link key={l} to={`/category?search=${encodeURIComponent(l)}`} className="footer-link">{l}</Link>
             ))}
           </div>
 
@@ -51,13 +51,11 @@ export default function Footer({ settings }) {
         <div className="footer-bottom mono">
           <span>© 2026 חזן פתרונות בתנועה</span>
           <span className="footer-bottom-links">
-            <Link to="/privacy">מדיניות פרטיות</Link>
+            <Link to="/privacy">תקנון ומדיניות</Link>
             <span className="footer-dot"> · </span>
             <Link to="/accessibility">הצהרת נגישות</Link>
             <span className="footer-dot"> · </span>
-            <Link to="/">תקנון</Link>
-            <span className="footer-dot"> · </span>
-            <Link to="/">מפת אתר</Link>
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">מפת אתר</a>
           </span>
         </div>
       </div>

@@ -28,6 +28,7 @@ export const siteSettings = {
       title: 'Social Links',
       type: 'object',
       fields: [
+        { name: 'whatsapp', title: 'WhatsApp Number (e.g. 0523304648)', type: 'string' },
         { name: 'facebook', title: 'Facebook URL', type: 'url' },
         { name: 'instagram', title: 'Instagram URL', type: 'url' },
         { name: 'linkedin', title: 'LinkedIn URL', type: 'url' },

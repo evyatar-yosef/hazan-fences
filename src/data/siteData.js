@@ -67,8 +67,8 @@ export const NAV_ITEMS = [
 
 export const CONTACT_INFO = {
   phone: "077-230-3131",
-  whatsapp: "052-426-9678",
-  emergency: "052-987-6543",
+  whatsapp: "052-330-4648",
+  emergency: "052-330-4648",
   email: "info@hazan-fences.co.il",
   address: "ישפרו 14, מודיעין",
   addressDetail: "בניין B, קומה 2",

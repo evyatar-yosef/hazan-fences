@@ -11,6 +11,7 @@ import Rental from './pages/Rental.jsx';
 import Projects from './pages/Projects.jsx';
 import About from './pages/About.jsx';
 import Articles from './pages/Articles.jsx';
+import ArticleSingle from './pages/ArticleSingle.jsx';
 import Contact from './pages/Contact.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Privacy from './pages/Privacy.jsx';
@@ -27,10 +28,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route index element={<Home />} />
               <Route path="category" element={<Category />} />
               <Route path="product" element={<Product />} />
+              <Route path="product/:id" element={<Product />} />
               <Route path="rental" element={<Rental />} />
               <Route path="projects" element={<Projects />} />
               <Route path="about" element={<About />} />
               <Route path="articles" element={<Articles />} />
+              <Route path="articles/:id" element={<ArticleSingle />} />
+              <Route path="article/:id" element={<ArticleSingle />} />
               <Route path="contact" element={<Contact />} />
               <Route path="privacy" element={<Privacy />} />
               <Route path="accessibility" element={<Accessibility />} />

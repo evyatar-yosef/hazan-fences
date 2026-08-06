@@ -33,7 +33,8 @@ const FAQS = [
 
 export default function Category() {
   const cat = CATEGORIES[0]; // Assuming static category details for now
-  const [products, setProducts] = useState(MOCK_PRODUCTS);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeFilters, setActiveFilters] = useState({
     height: [],
     material: [],
@@ -45,7 +46,10 @@ export default function Category() {
     sanityService.getProducts().then(data => {
       if (data && data.length > 0) {
         setProducts(data);
+      } else {
+        setProducts(MOCK_PRODUCTS);
       }
+      setLoading(false);
     });
   }, []);
 
@@ -93,6 +97,13 @@ export default function Category() {
         <title>קטלוג גדרות לאתרי בנייה — כל הסוגים והמחירים | חזן גדרות</title>
         <meta name="description" content="קטלוג גדרות זמניות לאתרי בנייה, אירועים ותשתיות. מעל מ-60 מוצרים, תקן ישראלי 4273, אספקה תוך 24 שעות. גדרות בנייה, איסכורית, רשת, אירועים ועוד." />
         <meta property="og:title" content="קטלוג גדרות — חזן גדרות" />
+        <meta property="og:description" content="קטלוג גדרות זמניות לאתרי בנייה, אירועים ותשתיות. מגוון רחב של פתרונות גידור." />
+        <meta property="og:url" content="https://hazan-fences.co.il/category" />
+        <meta property="og:image" content="https://hazan-fences.co.il/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="קטלוג גדרות — חזן גדרות" />
+        <meta name="twitter:description" content="קטלוג גדרות זמניות לאתרי בנייה, אירועים ותשתיות." />
+        <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/category" />
         <script type="application/ld+json">{`
           {
@@ -203,7 +214,17 @@ export default function Category() {
                 </div>
               </div>
               <div className="cat-product-grid">
-                {sortedProducts.length > 0 ? (
+                {loading ? (
+                  Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="cat-product-card" style={{ opacity: 0.5, pointerEvents: 'none' }}>
+                      <div style={{ height: 240, backgroundColor: '#1a1a1a', borderRadius: 4 }} />
+                      <div className="cat-product-info">
+                        <div style={{ height: 20, width: '70%', backgroundColor: '#333', marginBottom: 12, borderRadius: 2 }} />
+                        <div style={{ height: 16, width: '40%', backgroundColor: '#222', borderRadius: 2 }} />
+                      </div>
+                    </div>
+                  ))
+                ) : sortedProducts.length > 0 ? (
                   sortedProducts.map((prod) => (
                     <ScrollReveal key={prod.id}>
                       <Link to="/product" className="cat-product-card">

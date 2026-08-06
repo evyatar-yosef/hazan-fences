@@ -63,7 +63,7 @@ export default function Contact() {
                 <div className="contact-hq-detail">{settings?.addressDetail || CONTACT_INFO.addressDetail}</div>
                  <div className="contact-hq-buttons">
                   <a
-                    href="https://waze.com/ul?ll=31.893,35.010&navigate=yes"
+                    href="https://waze.com/ul?ll=31.8969,35.0126&navigate=yes"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary"
@@ -72,7 +72,7 @@ export default function Contact() {
                     Waze
                   </a>
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=31.893,35.010"
+                    href="https://www.google.com/maps/search/?api=1&query=31.8969,35.0126"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary"
@@ -137,7 +137,7 @@ export default function Contact() {
           <div className="contact-map-grid" />
           <div className="contact-map-pin">
             <div className="contact-map-dot" />
-            <div className="mono contact-map-coords">HAZAN HQ · 31.893°N 35.010°E</div>
+            <div className="mono contact-map-coords">HAZAN HQ · 31.8969°N 35.0126°E</div>
           </div>
         </div>
       </section>
