@@ -2,17 +2,17 @@
 // All data is centralized here for easy backend integration later
 
 export const PHOTOS = {
-  heroSite: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=2000&q=80&auto=format&fit=crop",
+  heroSite: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1400&q=80&auto=format&fit=crop",
   construction1: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80&auto=format&fit=crop",
-  construction2: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=1400&q=80&auto=format&fit=crop",
-  construction3: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400&q=80&auto=format&fit=crop",
-  crane: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&q=80&auto=format&fit=crop",
-  fenceMesh: "https://images.unsplash.com/photo-1508873696983-2df515122519?w=1400&q=80&auto=format&fit=crop",
-  fenceNight: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1400&q=80&auto=format&fit=crop",
+  construction2: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400&q=80&auto=format&fit=crop",
+  construction3: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&q=80&auto=format&fit=crop",
+  crane: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1400&q=80&auto=format&fit=crop",
+  fenceMesh: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80&auto=format&fit=crop",
+  fenceNight: "https://images.unsplash.com/photo-1621155346337-1d19476ba7d6?w=1400&q=80&auto=format&fit=crop",
   workers: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80&auto=format&fit=crop",
   team: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1400&q=80&auto=format&fit=crop",
   site1: "https://images.unsplash.com/photo-1621155346337-1d19476ba7d6?w=1400&q=80&auto=format&fit=crop",
-  event: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1400&q=80&auto=format&fit=crop",
+  event: "https://images.unsplash.com/photo-1511578314322-379afb476865?w=1400&q=80&auto=format&fit=crop",
   road: "https://images.unsplash.com/photo-1518005068251-37900150dfca?w=1400&q=80&auto=format&fit=crop",
   blueprint: "https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1400&q=80&auto=format&fit=crop",
 };
