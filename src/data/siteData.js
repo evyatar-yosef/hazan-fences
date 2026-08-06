@@ -4,10 +4,10 @@
 export const PHOTOS = {
   heroSite: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=2000&q=80&auto=format&fit=crop",
   construction1: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80&auto=format&fit=crop",
-  construction2: "https://images.unsplash.com/photo-1590074072786-a66914d668f1?w=1400&q=80&auto=format&fit=crop",
+  construction2: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=1400&q=80&auto=format&fit=crop",
   construction3: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400&q=80&auto=format&fit=crop",
   crane: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&q=80&auto=format&fit=crop",
-  fenceMesh: "https://images.unsplash.com/photo-1597766353939-df7c69bf3c2e?w=1400&q=80&auto=format&fit=crop",
+  fenceMesh: "https://images.unsplash.com/photo-1508873696983-2df515122519?w=1400&q=80&auto=format&fit=crop",
   fenceNight: "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1400&q=80&auto=format&fit=crop",
   workers: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80&auto=format&fit=crop",
   team: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1400&q=80&auto=format&fit=crop",
