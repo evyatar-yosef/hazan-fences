@@ -68,7 +68,14 @@ export default async function handler(req, res) {
     ? `🏗️ בקשת השכרה — ${safeName} | ${safeLength ? safeLength + ' מ׳' : ''}`
     : `📋 בקשה להצעת מחיר — ${safeName}`;
 
+  // Check if API Key exists
+  if (!process.env.RESEND_API_KEY) {
+    console.error('CRITICAL: RESEND_API_KEY environment variable is missing in Vercel!');
+    return res.status(500).json({ error: 'שרת המיילים לא מוגדר ב-Vercel (חסר RESEND_API_KEY)' });
+  }
+
   try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
     await resend.emails.send({
       from: `חזן גדרות <${FROM_EMAIL}>`,
       to: [TO_EMAIL],
