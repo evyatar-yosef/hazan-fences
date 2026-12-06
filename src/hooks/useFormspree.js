@@ -3,12 +3,12 @@ import { useState } from 'react';
 /**
  * useFormSubmit — hook לשליחת טפסים.
  * השליחה מתבצעת ברקע לשרת (Vercel Serverless Function) אשר שולח מייל למנהל האתר.
- * הלקוח מקבל חיווי הצלחה נקי על המסך ללא פתיחת חלונות חיצוניים.
  *
  * @param {string} endpoint — נתיב ה-API, לדוגמה: '/api/contact' או '/api/quote'
  */
 export function useFormSubmit(endpoint) {
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error
+  const [errorMessage, setErrorMessage] = useState('');
 
   async function submit(e) {
     e.preventDefault();
@@ -17,9 +17,13 @@ export function useFormSubmit(endpoint) {
     const body = Object.fromEntries(formData.entries());
 
     // Honeypot — אם שדה ה-fax מולא, מדובר בספאם
-    if (body.fax) return;
+    if (body.fax) {
+      setStatus('success');
+      return;
+    }
 
     setStatus('submitting');
+    setErrorMessage('');
 
     try {
       const res = await fetch(endpoint, {
@@ -32,15 +36,24 @@ export function useFormSubmit(endpoint) {
         setStatus('success');
         e.target.reset();
       } else {
+        let msg = '';
+        try {
+          const data = await res.json();
+          msg = data?.error || '';
+        } catch {
+          // ignore JSON parse error
+        }
+        setErrorMessage(msg);
         setStatus('error');
       }
     } catch (err) {
       console.error('Form submission error:', err);
+      setErrorMessage('');
       setStatus('error');
     }
   }
 
-  return { status, submit };
+  return { status, errorMessage, submit };
 }
 
 // Backward compat alias

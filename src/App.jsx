@@ -31,7 +31,7 @@ export default function App() {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": "חזן פתרונות בתנועה",
-    "image": "https://hazan-fences.co.il/favicon.svg",
+    "image": "https://hazan-fences.co.il/og-image.png",
     "url": "https://hazan-fences.co.il/",
     "telephone": phone,
     "email": email,
@@ -47,6 +47,7 @@ export default function App() {
 
   return (
     <div className="site-wrapper" dir="rtl">
+      <a href="#main-content" className="skip-link">דלג לתוכן הראשי</a>
       <Helmet>
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PhotoCard from '../components/PhotoCard';
 import ScrollReveal from '../components/ScrollReveal';
@@ -31,7 +31,7 @@ export default function Home() {
           }
         `}</script>
       </Helmet>
-      <main>
+      <main id="main-content">
         <HeroSection />
         <MarqueeSection />
         <CategoriesSection />
@@ -117,16 +117,19 @@ function HeroSection() {
               <div className="hero-caption-num">{activeSlide.captionNum}</div>
               <div className="hero-caption-text">{activeSlide.captionText}</div>
             </div>
-            <div className="hero-dots mono">
+            <div className="hero-dots mono" role="tablist" aria-label="בחירת תמונת הירו">
               {slides.map((_, i) => (
-                <div
+                <button
                   key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === activeIndex}
+                  aria-label={`הצג שקף ${i + 1}`}
                   className={`hero-dot ${i === activeIndex ? 'active' : ''}`}
                   onClick={() => setActiveIndex(i)}
-                  style={{ cursor: 'pointer' }}
                 >
                   {String(i + 1).padStart(2, '0')}
-                </div>
+                </button>
               ))}
             </div>
           </PhotoCard>
@@ -185,7 +188,7 @@ function CategoriesSection() {
         <div className="categories-grid">
           {CATEGORIES.map((c, i) => (
             <ScrollReveal key={c.id} delay={Math.min(i % 3 + 1, 5)}>
-              <Link to="/category" className="category-card">
+              <Link to={`/category?category=${c.id}`} className="category-card">
                 <PhotoCard src={c.photo} style={{ height: 260 }} />
                 <div className="category-card-info">
                   <div>
@@ -338,7 +341,13 @@ function ClientsSection() {
 
 /* ===== CTA FORM ===== */
 function CtaFormSection() {
-  const { status, submit } = useFormSubmit('/api/quote');
+  const { settings } = useOutletContext() || {};
+  const { status, errorMessage, submit } = useFormSubmit('/api/quote');
+  const phone = settings?.phone || CONTACT_INFO.phone;
+  const whatsapp = settings?.whatsapp || CONTACT_INFO.whatsapp;
+  const email = settings?.email || CONTACT_INFO.email;
+  const address = settings?.address || CONTACT_INFO.address;
+
   return (
     <section className="cta-section">
       <div className="container cta-grid">
@@ -350,10 +359,10 @@ function CtaFormSection() {
               ספרו לנו על הפרויקט, ואנחנו נחזור אליכם עם הצעת מחיר מלאה תוך שעה. ללא התחייבות.
             </p>
             <div className="cta-contact-lines">
-              <InfoRow label="טלפון" value={CONTACT_INFO.phone} dir="ltr" />
-              <InfoRow label="וואטסאפ" value={CONTACT_INFO.whatsapp} dir="ltr" />
-              <InfoRow label="דוא״ל" value={CONTACT_INFO.email} dir="ltr" />
-              <InfoRow label="כתובת" value={CONTACT_INFO.address} dir="rtl" />
+              <InfoRow label="טלפון" value={phone} dir="ltr" />
+              <InfoRow label="וואטסאפ" value={whatsapp} dir="ltr" />
+              <InfoRow label="דוא״ל" value={email} dir="ltr" />
+              <InfoRow label="כתובת" value={address} dir="rtl" />
             </div>
           </div>
         </ScrollReveal>
@@ -373,13 +382,13 @@ function CtaFormSection() {
             </div>
 
             {status === 'success' && (
-              <div className="form-success-msg">
+              <div className="form-success-msg" role="status">
                 ✅ הפנייה נשלחה בהצלחה! נחזור אליך תוך שעה.
               </div>
             )}
             {status === 'error' && (
-              <div className="form-error-msg">
-                ⚠️ אירעה שגיאה. נסה שנית או התקשר בטלפון.
+              <div className="form-error-msg" role="alert">
+                ⚠️ {errorMessage || 'אירעה שגיאה. נסה שנית או התקשר בטלפון.'}
               </div>
             )}
 

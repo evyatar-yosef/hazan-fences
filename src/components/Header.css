@@ -130,12 +130,16 @@
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 0.4s var(--ease-out);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.4s var(--ease-out), visibility 0.4s;
   overflow-y: auto;
 }
 
 .mobile-menu.open {
   transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mobile-nav {

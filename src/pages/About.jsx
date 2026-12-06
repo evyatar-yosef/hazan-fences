@@ -40,7 +40,7 @@ export default function About() {
         <meta name="twitter:image" content="https://hazan-fences.co.il/og-image.png" />
         <link rel="canonical" href="https://hazan-fences.co.il/about" />
       </Helmet>
-      <main>
+      <main id="main-content">
       <PageHero
         eyebrow="ABOUT · אודות"
         title="נוסדנו ב-2002."

@@ -1,92 +1,66 @@
-import { Resend } from 'resend';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-const TO_EMAIL = process.env.NOTIFY_EMAIL || 'info@hazan-fences.co.il';
-// כתובת השליחה של Resend — עובדת בלי אימות דומיין
-const FROM_EMAIL = 'onboarding@resend.dev';
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-const ALLOWED_ORIGINS = [
-  'https://hazan-fences.co.il',
-  'https://www.hazan-fences.co.il',
-  'http://localhost:5173',
-  'http://localhost:3000'
-];
+import { applyCors, escapeHtml, validateEmail, validatePhone, sendLeadEmail } from './_lib/mailer.js';
 
 export default async function handler(req, res) {
-  // CORS Protection
-  const origin = req.headers.origin;
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', 'https://hazan-fences.co.il');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCors(req, res);
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
   const {
     name, phone, email,
     project_type, length, start_date, end_date, location,
-    notes, form_source, fax
-  } = req.body;
+    services, total_price, notes, form_source, fax
+  } = body;
 
   // Honeypot spam check
   if (fax) {
-    console.log('Spam detected via honeypot field');
-    return res.status(200).json({ success: true, spam: true });
+    return res.status(200).json({ success: true });
   }
 
-  if (!name || !phone) {
+  if (!name || !String(name).trim() || !phone || !String(phone).trim()) {
     return res.status(400).json({ error: 'שם וטלפון הם שדות חובה' });
   }
 
-  // Sanitize user input to prevent XSS
-  const safeName = escapeHtml(name);
-  const safePhone = escapeHtml(phone);
-  const safeEmail = escapeHtml(email);
-  const safeProjectType = escapeHtml(project_type);
-  const safeLength = escapeHtml(length);
-  const safeStartDate = escapeHtml(start_date);
-  const safeEndDate = escapeHtml(end_date);
-  const safeLocation = escapeHtml(location);
-  const safeNotes = escapeHtml(notes);
+  if (!validatePhone(phone)) {
+    return res.status(400).json({ error: 'מספר טלפון לא תקין' });
+  }
+
+  const emailCheck = validateEmail(email);
+  if (!emailCheck.valid) {
+    return res.status(400).json({ error: 'כתובת דוא״ל לא תקינה' });
+  }
+
+  const safeName = escapeHtml(name, 120);
+  const safePhone = escapeHtml(phone, 30);
+  const safeEmail = escapeHtml(emailCheck.value || '', 254);
+  const safeProjectType = escapeHtml(project_type, 200);
+  const rawLength = escapeHtml(length, 50);
+  const formattedLength = rawLength
+    ? (rawLength.includes('מ') ? rawLength : `${rawLength} מ׳`)
+    : '';
+  const safeStartDate = escapeHtml(start_date, 30);
+  const safeEndDate = escapeHtml(end_date, 30);
+  const safeLocation = escapeHtml(location, 250);
+  const safeServices = escapeHtml(services, 500);
+  const safeTotalPrice = escapeHtml(total_price, 60);
+  const safeNotes = escapeHtml(notes, 2000).replace(/\n/g, '<br />');
 
   const isRental = form_source === 'rental';
   const subject = isRental
-    ? `🏗️ בקשת השכרה — ${safeName} | ${safeLength ? safeLength + ' מ׳' : ''}`
+    ? `🏗️ בקשת השכרה — ${safeName}${formattedLength ? ` | ${formattedLength}` : ''}`
     : `📋 בקשה להצעת מחיר — ${safeName}`;
 
-  // Check if API Key exists
-  if (!process.env.RESEND_API_KEY) {
-    console.error('CRITICAL: RESEND_API_KEY environment variable is missing in Vercel!');
-    return res.status(500).json({ error: 'שרת המיילים לא מוגדר ב-Vercel (חסר RESEND_API_KEY)' });
-  }
-
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from: `חזן גדרות <${FROM_EMAIL}>`,
-      to: [TO_EMAIL],
-      replyTo: safeEmail || undefined,
+    const result = await sendLeadEmail({
+      replyTo: emailCheck.value,
       subject,
       html: `
         <div dir="rtl" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 8px;">
           <h2 style="color: #0b0d10; border-bottom: 3px solid #f39c12; padding-bottom: 12px;">
             ${isRental ? '🏗️ בקשת השכרת גדרות' : '📋 בקשה להצעת מחיר'} — ${safeName}
           </h2>
-          
+
           <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
             <tr style="background: #f9f9f9;">
               <td style="padding: 10px 14px; font-weight: bold; width: 35%;">שם מלא</td>
@@ -103,13 +77,23 @@ export default async function handler(req, res) {
             </tr>` : ''}
             ${safeProjectType ? `
             <tr>
-              <td style="padding: 10px 14px; font-weight: bold;">סוג פרויקט</td>
+              <td style="padding: 10px 14px; font-weight: bold;">סוג פרויקט / גדר</td>
               <td style="padding: 10px 14px;">${safeProjectType}</td>
             </tr>` : ''}
-            ${safeLength ? `
+            ${formattedLength ? `
             <tr style="background: #f9f9f9;">
               <td style="padding: 10px 14px; font-weight: bold;">אורך מוערך</td>
-              <td style="padding: 10px 14px;">${safeLength} מ׳</td>
+              <td style="padding: 10px 14px;">${formattedLength}</td>
+            </tr>` : ''}
+            ${safeServices ? `
+            <tr>
+              <td style="padding: 10px 14px; font-weight: bold;">שירותים נוספים</td>
+              <td style="padding: 10px 14px;">${safeServices}</td>
+            </tr>` : ''}
+            ${safeTotalPrice ? `
+            <tr style="background: #f9f9f9;">
+              <td style="padding: 10px 14px; font-weight: bold;">הערכת מחיר במחשבון</td>
+              <td style="padding: 10px 14px;"><strong>${safeTotalPrice}</strong></td>
             </tr>` : ''}
             ${safeStartDate ? `
             <tr>
@@ -144,9 +128,13 @@ export default async function handler(req, res) {
       `,
     });
 
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+
     return res.status(200).json({ success: true });
   } catch (error) {
-    console.error('Resend error:', error);
-    return res.status(500).json({ error: 'שגיאת שרת, נסה שוב' });
+    console.error('Quote handler error:', error);
+    return res.status(500).json({ error: 'שגיאת שרת, נסו שוב מאוחר יותר' });
   }
 }

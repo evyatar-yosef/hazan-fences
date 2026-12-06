@@ -8,16 +8,21 @@ export default function PageHero({ eyebrow, title, titleAccent, subtitle, photo,
     <section className="page-hero">
       <div className="container">
         {breadcrumbs && (
-          <div className="page-hero-breadcrumbs mono">
-            {breadcrumbs.map((b, i) => (
-              <span key={i}>
-                {i > 0 && <span className="breadcrumb-sep">/</span>}
-                <span className={i === breadcrumbs.length - 1 ? 'breadcrumb-active' : ''}>
-                  {i === 0 ? <Link to="/">{b}</Link> : b}
+          <nav className="page-hero-breadcrumbs mono" aria-label="פירורי לחם">
+            {breadcrumbs.map((b, i) => {
+              const label = typeof b === 'string' ? b : b.label;
+              const to = typeof b === 'string' ? (i === 0 ? '/' : null) : b.to;
+              const isLast = i === breadcrumbs.length - 1;
+              return (
+                <span key={i}>
+                  {i > 0 && <span className="breadcrumb-sep">/</span>}
+                  <span className={isLast ? 'breadcrumb-active' : ''}>
+                    {to && !isLast ? <Link to={to}>{label}</Link> : label}
+                  </span>
                 </span>
-              </span>
-            ))}
-          </div>
+              );
+            })}
+          </nav>
         )}
         <div className={`page-hero-content ${photo ? 'with-photo' : ''}`}>
           <ScrollReveal>

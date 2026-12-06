@@ -1,22 +1,23 @@
 import { client } from '../sanityConfig';
-import { PROJECTS, FOOTER_LINKS, NAV_ITEMS } from '../data/siteData';
 
-// GROQ queries for future CMS integration
 export const QUERIES = {
   siteSettings: `*[_type == "siteSettings"][0]`,
-  articles: `*[_type == "article"] | order(date desc) {
-    "id": _id,
+  articles: `*[_type == "article"] | order(date desc, _createdAt desc) {
+    "id": coalesce(id.current, _id),
+    "slug": id.current,
     "t": title,
     "c": category,
     "d": date,
+    "rawDate": coalesce(date, _createdAt),
     "r": readTime,
     excerpt,
+    content,
     "photo": image.asset->url,
     featured
   }`,
   products: `*[_type == "product"] {
     name,
-    "id": id.current,
+    "id": coalesce(id.current, _id),
     category->{ "name": title, "code": id.current },
     shortDescription,
     "photo": image.asset->url,
@@ -24,8 +25,9 @@ export const QUERIES = {
     uses,
     specifications
   }`,
-  projects: `*[_type == "project"] {
+  projects: `*[_type == "project"] | order(_createdAt desc) {
     "id": _id,
+    "createdAt": _createdAt,
     "name": title,
     client,
     scope,
@@ -51,7 +53,7 @@ export const sanityService = {
         return data;
       }
     } catch (e) {
-      console.warn("Sanity fetch failed for heroSlides, falling back to local data.", e);
+      console.warn('Sanity fetch failed for heroSlides, falling back to local data.', e);
     }
     return null;
   },
@@ -69,9 +71,8 @@ export const sanityService = {
         };
       }
     } catch (e) {
-      console.warn("Sanity fetch failed for siteSettings, falling back to local data.", e);
+      console.warn('Sanity fetch failed for siteSettings, falling back to local data.', e);
     }
-    // Fallback to empty/default settings if not configured
     return null;
   },
 
@@ -82,17 +83,19 @@ export const sanityService = {
         return data.map(p => ({
           id: p.id,
           name: p.name,
+          category: p.category || null,
           height: p.specifications?.find(s => s.name === 'גובה')?.value || '',
           material: p.specifications?.find(s => s.name === 'חומר')?.value || '',
           weight: p.specifications?.find(s => s.name === 'משקל')?.value || '',
           photo: p.photo || '',
           desc: p.shortDescription || '',
           features: p.features || [],
-          specs: p.specifications?.map(s => [s.name, s.value]) || []
+          uses: p.uses || [],
+          specs: p.specifications?.map(s => [s.name, s.value]) || [],
         }));
       }
     } catch (e) {
-      console.warn("Sanity fetch failed for products, falling back to local data.", e);
+      console.warn('Sanity fetch failed for products, falling back to local data.', e);
     }
     return null;
   },
@@ -104,9 +107,9 @@ export const sanityService = {
         return data;
       }
     } catch (e) {
-      console.warn("Sanity fetch failed for projects, falling back to local data.", e);
+      console.warn('Sanity fetch failed for projects, falling back to local data.', e);
     }
-    return null; // The page component has its own fallback
+    return null;
   },
 
   async getArticles() {
@@ -116,8 +119,8 @@ export const sanityService = {
         return data;
       }
     } catch (e) {
-      console.warn("Sanity fetch failed for articles, falling back to local data.", e);
+      console.warn('Sanity fetch failed for articles, falling back to local data.', e);
     }
-    return null; // The page component has its own fallback
-  }
+    return null;
+  },
 };

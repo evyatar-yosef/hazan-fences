@@ -3,18 +3,20 @@ import { useState } from 'react';
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&auto=format&fit=crop&q=80";
 
 export default function PhotoCard({ src, alt = "חזן גדרות", style, children, overlay, className = "", ...props }) {
-  const [imgSrc, setImgSrc] = useState(src || FALLBACK_IMAGE);
+  const [failedSrc, setFailedSrc] = useState(null);
+
+  const effectiveSrc = !src || failedSrc === src ? FALLBACK_IMAGE : src;
 
   const handleError = () => {
-    if (imgSrc !== FALLBACK_IMAGE) {
-      setImgSrc(FALLBACK_IMAGE);
+    if (src && failedSrc !== src) {
+      setFailedSrc(src);
     }
   };
 
   return (
     <div className={`photo-card ${className}`} style={style} {...props}>
       <img
-        src={imgSrc || FALLBACK_IMAGE}
+        src={effectiveSrc}
         alt={alt || "חזן גדרות"}
         loading="lazy"
         onError={handleError}
